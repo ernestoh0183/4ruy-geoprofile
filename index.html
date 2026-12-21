@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4Ruy GeoProfile — Radiografía de Hectáreas por Rango NDVI y Edad</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230052FF'/%3E%3Ctext x='16' y='21' font-family='Arial' font-size='14' font-weight='bold' fill='white' text-anchor='middle'%3E4R%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <link rel="stylesheet" href="styles.css?v=20261221a" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <a href="https://www.4ruy.com/" target="_blank" rel="noopener noreferrer" class="logo-pill" title="4Ruy.com">
+          <img src="https://www.4ruy.com/wp-content/uploads/2026/10/4Ruy-logo-fondos-claros-300x150.png" alt="4Ruy" style="height:26px; width:auto; display:block;" />
+        </a>
+        <div class="brand-text">
+          <h1 id="t-app-title">GeoProfile — Radiografía de Área por Rango NDVI</h1>
+          <span id="t-app-sub">Desglose exacto en 8 rangos (Agua &lt;0 a Vigor ≥0.80) × Edad · 0 Backend · WebGL 60 FPS</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="mode-switch" role="group" aria-label="Vista principal">
+          <button type="button" id="btnViewMap" class="mode-btn active">🗺️ Mapa</button>
+          <button type="button" id="btnViewTable" class="mode-btn">📋 Tabla</button>
+        </div>
+        <div class="mode-switch" role="group" aria-label="Coloración de polígonos">
+          <button type="button" id="btnModeDiag" class="mode-btn active" title="Colorea cada tablón por su diagnóstico orientativo (Distribución × Edad)">
+            Diagnóstico × Edad
+          </button>
+          <button type="button" id="btnModeDom" class="mode-btn" title="Colorea cada tablón según el rango NDVI que ocupa la mayor parte de su área">
+            Rango Dominante
+          </button>
+        </div>
+        <button type="button" id="btnOpenReport" class="btn btn-primary btn-sm">📄 Informe PDF</button>
+        <button type="button" id="btnOpenMethod" class="btn btn-dark btn-sm">ℹ️ Metodología</button>
+        <button type="button" id="btnLang" class="btn btn-dark btn-sm" title="Switch language">EN</button>
+      </div>
+    </header>
+
+    <!-- Transparency & Exact Audit Bar -->
+    <div class="demo-bar">
+      <span id="demoNotice"><strong>Cargando distribución real Sentinel-2 L2A...</strong></span>
+      <span id="auditPill" class="audit-pill">✓ Auditoría 8 rangos: 0.00 ha</span>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <aside class="sidebar">
+        <!-- KPI Summary + Donut Chart -->
+        <section class="panel">
+          <div class="panel-title">
+            <span id="t-panel-summary">Resumen Espectral Filtrado</span>
+            <button type="button" id="btnResetFilters" class="btn btn-sm" style="padding: 2px 8px; font-size: 11px;">Limpiar</button>
+          </div>
+          <div class="kpi-hero">
+            <div class="kpi-box">
+              <div class="kpi-label" id="t-kpi-ha">Superficie visible</div>
+              <div class="kpi-val" id="kpiTotalHa">—</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label" id="t-kpi-lots">Tablones visibles</div>
+              <div class="kpi-val" id="kpiTotalLots">—</div>
+            </div>
+          </div>
+
+          <!-- Chart 1: Donut / Pie Chart (4 Macro States) -->
+          <div class="chart-card">
+            <div class="chart-subhead" id="t-chart-donut">Proporción por Macro-Estado (Gráfico de Pastel)</div>
+            <div id="globalDonutWrap" class="donut-wrap"></div>
+          </div>
+
+          <!-- Chart 2: 8-Bin Horizontal Bar Chart (Clickable Inverse Filter) -->
+          <div class="chart-card">
+            <div class="chart-subhead">
+              <span id="t-chart-bars">Distribución de Hectáreas por Rango NDVI</span>
+              <button type="button" id="btnClearBin" class="btn-link" style="display:none;">Quitar filtro rango</button>
+            </div>
+            <div class="chart-hint" id="t-chart-bars-hint">Haz clic en cualquier barra para resaltar los tablones con más hectáreas en ese rango.</div>
+            <div id="globalBarsWrap" class="bars-wrap"></div>
+          </div>
+        </section>
+
+        <!-- Selected Parcel Radiograph Inspector (Map -> Table Travel!) -->
+        <section class="panel" id="inspectorPanel">
+          <div class="panel-title">
+            <span id="t-panel-inspector">Radiografía del Tablón</span>
+          </div>
+          <div id="inspectorBody">
+            <p class="inspector-empty" id="t-insp-empty">
+              Haz clic sobre cualquier tablón en el mapa para ver su desglose exacto en 8 rangos, su gráfico de pastel individual y su diagnóstico según la edad.
+            </p>
+          </div>
+        </section>
+
+        <!-- Chart 3: Stacked Zone Risk Comparison -->
+        <section class="panel">
+          <div class="panel-title">
+            <span id="t-panel-zones">Hectáreas Críticas por Zona (Agua + Suelo + Estrés)</span>
+          </div>
+          <div id="zoneChartWrap" class="zone-chart-wrap"></div>
+        </section>
+
+        <!-- Territory & Agronomic Filters -->
+        <section class="panel">
+          <div class="panel-title">
+            <span id="t-panel-filters">Filtros Territoriales y de Edad</span>
+          </div>
+          <div class="field-group">
+            <label for="filterDiag" id="t-lbl-diag">Diagnóstico Orientativo</label>
+            <select id="filterDiag" class="select"></select>
+          </div>
+          <div class="field-group">
+            <label for="filterAge" id="t-lbl-age">Edad / Etapa Fenológica</label>
+            <select id="filterAge" class="select"></select>
+          </div>
+          <div class="field-group">
+            <label for="filterZone" id="t-lbl-zone">Zona / Supervisor</label>
+            <select id="filterZone" class="select"></select>
+          </div>
+          <div class="field-group">
+            <label for="filterVar" id="t-lbl-var">Variedad de Caña</label>
+            <select id="filterVar" class="select"></select>
+          </div>
+          <div class="field-group">
+            <label for="filterSearch" id="t-lbl-search">Buscar código de tablón</label>
+            <input type="text" id="filterSearch" class="input" placeholder="Ej. CN-0042" />
+          </div>
+        </section>
+
+        <!-- Export & BYOD -->
+        <section class="panel">
+          <div class="panel-title">
+            <span id="t-panel-export">Exportación y Datos Propios (100 % RAM)</span>
+          </div>
+          <div class="action-grid">
+            <button type="button" id="btnExportCsv" class="btn">📊 Exportar CSV (8 rangos)</button>
+            <button type="button" id="btnReport2" class="btn btn-primary">📄 Informe PDF</button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- WebGL Map Canvas & Interactive 2-Way Table View -->
+      <section class="map-wrap">
+        <div class="basemap-toggle no-print" id="basemapBar" role="toolbar" aria-label="Control de capas del mapa">
+          <span class="layer-group-lbl" id="t-grp-base">BASE</span>
+          <button type="button" id="btnBaseSat" class="btn btn-sm btn-primary" aria-pressed="true">🛰️ Satélite (Ref)</button>
+          <button type="button" id="btnBaseLight" class="btn btn-sm" aria-pressed="false">🗺️ Mapa Claro</button>
+          <span class="layer-sep" aria-hidden="true"></span>
+          <span class="layer-group-lbl" id="t-grp-layers">CAPAS</span>
+          <button type="button" id="btnToggleRgb" class="btn btn-sm" aria-pressed="false" title="Imagen satelital RGB True-Color real Sentinel-2 (2026-08-17)">📷 RGB S2 (2026-08-17)</button>
+          <button type="button" id="btnToggleRaster" class="btn btn-sm" aria-pressed="false" title="Ráster NDVI real píxel a píxel (~20 m) en 8 rangos (azul = agua <0)">🟢 NDVI 8-Rangos (20m)</button>
+          <button type="button" id="btnToggleFill" class="btn btn-sm btn-primary" aria-pressed="true" title="Mostrar u ocultar el relleno de colores de los polígonos">⬡ Relleno Lotes</button>
+          <button type="button" id="btnToggleLines" class="btn btn-sm btn-primary" aria-pressed="true" title="Mostrar u ocultar los contornos catastrales">◻ Bordes</button>
+        </div>
+
+        <div id="activeBinBanner" class="active-bin-banner" style="display:none;"></div>
+        <div id="map"></div>
+        <div class="map-overlay-legend" id="mapLegend"></div>
+
+        <!-- Interactive Sortable Table View with Inline Filters & 2-Way Travel -->
+        <div id="tableView" class="table-view" style="display:none;">
+          <div class="table-view-head">
+            <div>
+              <strong id="t-tbl-title" style="font-size:15px; color:#0f172a;">Tabla de Hectáreas por Rango NDVI</strong>
+              <span id="tblMeta" style="font-size:12px; color:#475569; display:block;">Haz clic en una columna para ordenar o en cualquier fila para volar directo al polígono en el mapa.</span>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <span id="tblCountBadge" class="tbl-count-badge">Mostrando 0 tablones</span>
+              <button type="button" id="btnTblCsv" class="btn btn-sm">📊 CSV</button>
+              <button type="button" id="btnTblBackMap" class="btn btn-primary btn-sm">🗺️ Volver al Mapa</button>
+            </div>
+          </div>
+
+          <div class="table-filter-bar" id="tableFilterBar">
+            <div class="tbl-pills" id="tblDiagPills" role="group" aria-label="Filtrar por diagnóstico">
+              <button type="button" class="tbl-pill active" data-tdiag="all" id="t-dp-all">Todos</button>
+              <button type="button" class="tbl-pill" data-tdiag="inundacion" id="t-dp-water">🔵 Inundación</button>
+              <button type="button" class="tbl-pill" data-tdiag="maleza_joven" id="t-dp-weed">🟣 Maleza 1–2m</button>
+              <button type="button" class="tbl-pill" data-tdiag="suelo_critico" id="t-dp-soil">🔴 Suelo</button>
+              <button type="button" class="tbl-pill" data-tdiag="perfil_bimodal" id="t-dp-bi">🟠 Bimodal</button>
+              <button type="button" class="tbl-pill" data-tdiag="desarrollo_bajo" id="t-dp-low">🟡 Bajo</button>
+              <button type="button" class="tbl-pill" data-tdiag="acorde_edad" id="t-dp-ok">🟢 Acorde</button>
+            </div>
+            <div class="tbl-inline-controls">
+              <select id="tblFilterAge" class="select select-compact" aria-label="Filtrar por edad"></select>
+              <input type="text" id="tblSearch" class="input input-compact" placeholder="Buscar tablón..." aria-label="Buscar tablón" />
+              <button type="button" id="btnTblReset" class="btn btn-sm">Limpiar</button>
+            </div>
+          </div>
+
+          <div class="table-scroll" id="tableScroll">
+            <table class="data-table">
+              <thead>
+                <tr id="dataTableHead"></tr>
+              </thead>
+              <tbody id="dataTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Executive PDF Report Modal -->
+  <div class="modal-backdrop" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="repTitle">
+    <div class="report-sheet">
+      <div class="report-head">
+        <div>
+          <h2 id="repTitle">Informe Ejecutivo de Distribución de Área por Rango NDVI</h2>
+          <p id="repMeta">Resumen espectral verificado (0.00 ha de deriva)</p>
+        </div>
+        <img src="https://www.4ruy.com/wp-content/uploads/2026/10/4Ruy-logo-fondos-claros-300x150.png" alt="4Ruy" style="height:34px; width:auto; display:block;" />
+      </div>
+      <div class="report-kpis" id="repKpis"></div>
+      <h3 id="repTableTitle" style="font-size:14px; font-weight:800; color:#0f172a; margin-bottom:6px;">Top 15 Tablones Prioritarios por Área Crítica (Agua &lt;0, Maleza 1–2m, Suelo o Bimodal)</h3>
+      <table class="report-table">
+        <thead>
+          <tr id="repTableHead"></tr>
+        </thead>
+        <tbody id="repTableBody"></tbody>
+      </table>
+      <p id="repFoot" style="margin-top:14px; font-size:11.5px; color:#64748b;">
+        Generado 100 % en el navegador por 4Ruy GeoProfile ($0 hosting estático). Conciliación exacta de los 8 rangos NDVI: 0.00 ha de deriva.
+      </p>
+      <div class="report-actions no-print">
+        <button type="button" id="btnCloseReport" class="btn">Cerrar</button>
+        <button type="button" id="btnPrintReport" class="btn btn-primary">🖨️ Imprimir / Guardar PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Methodology Modal -->
+  <div class="modal-backdrop" id="methodModal" role="dialog" aria-modal="true" aria-labelledby="methTitle">
+    <div class="report-sheet" style="max-width:840px;">
+      <div class="report-head">
+        <div>
+          <h2 id="methTitle">Metodología, Física Espectral (&lt;0 Agua) y Diagnóstico × Edad</h2>
+          <p id="methSub">Cómo se descompone cada tablón en 8 rangos exactos de NDVI y por qué la edad cambia la lectura</p>
+        </div>
+        <img src="https://www.4ruy.com/wp-content/uploads/2026/10/4Ruy-logo-fondos-claros-300x150.png" alt="4Ruy" style="height:34px; width:auto; display:block;" />
+      </div>
+      <div id="methBody" style="font-size:13.5px; color:#334155; line-height:1.65; display:flex; flex-direction:column; gap:11px;"></div>
+      <div class="report-actions no-print">
+        <button type="button" id="btnCloseMethod" class="btn btn-primary">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="app.js?v=20261221a"></script>
+</body>
+</html>
