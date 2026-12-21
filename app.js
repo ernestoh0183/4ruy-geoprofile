@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  const APP_BUILD = "20261221d";
+  const APP_BUILD = "20261221e";
 
   const BINS = [
     { key: "b0", rgb: [2, 132, 199],   color: "#0284c7", es: "< 0.00 · Agua / Inundación", en: "< 0.00 · Water / Flooding", shortEs: "Agua (<0)", shortEn: "Water (<0)" },
@@ -1031,6 +1031,9 @@
             <tr><td><strong>🟢 Normal para su Edad</strong></td><td>No dispara ninguna alerta anterior</td><td>Desarrollo esperado según los meses del cultivo.</td></tr>
           </tbody>
         </table>
+        <div style="background:#fffbeb; border-left:4px solid #d97706; padding:10px 12px; border-radius:6px; color:#78350f; font-size:13px;">
+          <strong>Nota aclaratoria sobre calibración y «tropicalización» en campo:</strong> La imagen satelital Sentinel-2 (<code>2026-08-17</code>), las parcelas y todos los cálculos de hectáreas en los 8 rangos son <strong>100 % reales</strong>. Sin embargo, los umbrales de la tabla de alertas (<code>%</code> y hectáreas mínimas por edad) son un <strong>punto de partida basado en bibliografía técnica y ensayos generales en caña de azúcar</strong>: en la práctica suelen estar bastante cerca de la realidad de campo, pero <strong>siempre se pueden y deben tropicalizar y recalibrar</strong> según tu variedad, tipo de suelo, clima, manejo de riego y registros históricos locales.
+        </div>
         <p><strong>5. Límites técnicos honestos (cero humo):</strong> El NDVI de una sola fecha es un excelente radar de alertas, pero tiene dos límites conocidos en la literatura satelital: (1) el agua muy turbia o poco profunda puede reflejar ligeramente sobre cero, por lo que en estudios de inundación detallada conviene cruzarlo con <strong>MNDWI</strong>; (2) para distinguir maleza temprana cuando el NDVI está entre <code>0.20</code> y <code>0.45</code> se complementa con <strong>SAVI</strong> (que reduce el brillo del suelo) y bandas <strong>Red-Edge (NDRE/IRECI)</strong>.</p>
         <p><strong>6. Datos reales, suma exacta (<code>0.00 ha</code>) y fechas:</strong> Los 8 rangos, la capa RGB y las estadísticas provienen de la escena real de barrido completo <strong>Sentinel-2 L2A <code>S2C_17RNK_20260817_0_L2A</code> (<code>2026-08-17</code>, <code>0.48 %</code> nubes)</strong> con calibración PB04 verificada (sin doble <em>offset</em>) y conciliación en centésimos enteros (<code>0.00 ha</code> de diferencia al sumar los 8 rangos). El mapa satelital de fondo (<em>Esri World Imagery</em>) es <strong>solo de referencia (otra fecha)</strong>, los polígonos son del catastro público de <em>Palm Beach County GIS</em> y las edades corresponden a un escenario demostrativo.</p>
       `
@@ -1038,6 +1041,9 @@
         <p><strong>1. What this tool solves:</strong> A block average hides internal problems, and knowing a block is uneven still doesn't tell you how many hectares need action. <strong>4Ruy GeoProfile</strong> measures all <strong>1,389 parcels (142,052.08 ha)</strong> pixel-by-pixel from real Sentinel-2 imagery (20 m) and answers directly: <em>how many exact hectares are flooded, bare soil, stressed, or at peak vigor?</em></p>
         <p><strong>2. How to read the map controls:</strong> <strong>Age Alerts</strong> colors blocks by the alert triggered for their crop age; <strong>Main Range Color</strong> colors each block by the <strong>range covering the most hectares</strong> (not the average); <strong>S2 RGB</strong> and <strong>8-Range NDVI</strong> show the real satellite pass; clicking any of the 8 range bars isolates <em>only</em> those pixel sub-areas on the map, and you can export per-parcel sub-zones to QGIS GeoJSON or jump 2-ways between <strong>Map ↔ Table</strong>.</p>
         <p><strong>3. Why crop age flips the alert (Dual-Gate Rules: <code>%</code> OR <code>hectares</code>):</strong> An NDVI of <code>0.38</code> in a <strong>1–2 month block</strong> is completely normal—not an alert. Conversely, if a 1–2 month block shows <strong>≥ 8% or ≥ 5 ha at <code>≥ 0.50</code></strong> (or <strong>≥ 3% or ≥ 3 ha at <code>≥ 0.60</code></strong>), it flags <strong>🟣 High Green in Young Block</strong> (likely weeds or uncut cane). Dual gates prevent large 260 ha blocks from hiding real 10–15 ha hotspots.</p>
+        <div style="background:#fffbeb; border-left:4px solid #d97706; padding:10px 12px; border-radius:6px; color:#78350f; font-size:13px;">
+          <strong>Calibration &amp; local-adaptation note:</strong> The Sentinel-2 satellite imagery (<code>2026-08-17</code>), cadastral parcels, and all 8-range hectare calculations are <strong>100% real</strong>. The alert thresholds (<code>%</code> and minimum hectares per crop age) are a <strong>reference baseline derived from published sugarcane remote-sensing literature and general field trials</strong>: in practice they land quite close to real field behavior, yet they <strong>can and should be locally recalibrated</strong> to match your specific variety, soil type, climate, irrigation regime, and historical mill records.
+        </div>
         <p><strong>4. Honest technical boundaries &amp; exact reconciliation (<code>0.00 ha</code>):</strong> Shallow turbid floodwater is best refined with <strong>MNDWI</strong>, and early weeds in <code>0.20–0.45</code> with <strong>SAVI</strong> and <strong>Red-Edge (NDRE/IRECI)</strong>. All 8 ranges reconcile to <code>0.00 ha</code> from real Sentinel-2 L2A (<code>2026-08-17</code>, <code>0.48%</code> cloud, includes water <code>SCL = 6</code>, PB04 verified). Esri basemap is reference only (different date) and crop age is a demo scenario.</p>
       `;
     document.getElementById("methodModal").classList.add("open");
