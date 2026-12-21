@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  const APP_BUILD = "20261221c";
+  const APP_BUILD = "20261221d";
 
   const BINS = [
     { key: "b0", rgb: [2, 132, 199],   color: "#0284c7", es: "< 0.00 · Agua / Inundación", en: "< 0.00 · Water / Flooding", shortEs: "Agua (<0)", shortEn: "Water (<0)" },
@@ -265,14 +265,15 @@
     for (const f of features) {
       const p = f.properties;
       const zName = isEs ? p.zona_es : p.zona_en;
-      if (!byZone[zName]) byZone[zName] = { water: 0, soil: 0, stress: 0, total: 0 };
-      byZone[zName].water += Math.round(p.ha_b0 * 100);
-      byZone[zName].soil += Math.round(p.ha_b1 * 100);
-      byZone[zName].stress += Math.round((p.ha_b2 + p.ha_b3) * 100);
-      byZone[zName].total += Math.round(p.hectareas * 100);
+      if (!byZone[p.zona_id]) byZone[p.zona_id] = { id: p.zona_id, name: zName, water: 0, soil: 0, stress: 0, total: 0 };
+      byZone[p.zona_id].water += Math.round(p.ha_b0 * 100);
+      byZone[p.zona_id].soil += Math.round(p.ha_b1 * 100);
+      byZone[p.zona_id].stress += Math.round((p.ha_b2 + p.ha_b3) * 100);
+      byZone[p.zona_id].total += Math.round(p.hectareas * 100);
     }
-    const rows = Object.entries(byZone).map(([name, v]) => ({
-      name,
+    const rows = Object.values(byZone).map((v) => ({
+      id: v.id,
+      name: v.name,
       water: v.water / 100,
       soil: v.soil / 100,
       stress: v.stress / 100,
@@ -281,22 +282,34 @@
     })).sort((a, b) => b.crit - a.crit);
 
     const maxCrit = Math.max(1, ...rows.map((r) => r.crit));
-    document.getElementById("zoneChartWrap").innerHTML = rows.map((r) => {
-      const wW = (r.water / maxCrit) * 100;
-      const wS = (r.soil / maxCrit) * 100;
-      const wE = (r.stress / maxCrit) * 100;
-      return `<div class="zone-bar-item">
-        <div class="zone-bar-head">
-          <span>${r.name}</span>
-          <span>${fmtNum(r.crit, 0)} ha <small style="color:#64748b;">(${fmtNum(r.water, 0)}💧 / ${fmtNum(r.soil, 0)}🟫)</small></span>
-        </div>
-        <div class="zone-stacked-track">
-          <div style="width:${wW.toFixed(1)}%; background:#0284c7;" title="Agua <0"></div>
-          <div style="width:${wS.toFixed(1)}%; background:#b91c1c;" title="Suelo 0–0.29"></div>
-          <div style="width:${wE.toFixed(1)}%; background:#f59e0b;" title="Estrés 0.30–0.49"></div>
-        </div>
-      </div>`;
-    }).join("") || `<span class="inspector-empty">—</span>`;
+    const legendHtml = `<div style="display:flex; gap:10px; flex-wrap:wrap; font-size:10.5px; color:#475569; margin-bottom:6px; font-weight:600;">
+      <span><span class="donut-dot" style="display:inline-block; background:#0284c7; margin-right:4px;"></span>${isEs ? "Agua (<0)" : "Water (<0)"}</span>
+      <span><span class="donut-dot" style="display:inline-block; background:#b91c1c; margin-right:4px;"></span>${isEs ? "Suelo (0–.29)" : "Soil (0–.29)"}</span>
+      <span><span class="donut-dot" style="display:inline-block; background:#f59e0b; margin-right:4px;"></span>${isEs ? "Bajo (.30–.49)" : "Low (.30–.49)"}</span>
+    </div>`;
+
+    document.getElementById("zoneChartWrap").innerHTML = rows.length
+      ? legendHtml + rows.map((r) => {
+          const wW = (r.water / maxCrit) * 100;
+          const wS = (r.soil / maxCrit) * 100;
+          const wE = (r.stress / maxCrit) * 100;
+          const pctZone = r.total > 0 ? (r.crit / r.total) * 100 : 0;
+          return `<div class="zone-bar-item" data-zone-pick="${r.id}" style="cursor:pointer; padding:4px 5px; border-radius:6px; border:1px solid #f1f5f9;" title="${isEs ? "Clic para filtrar esta zona" : "Click to filter this zone"}">
+            <div class="zone-bar-head">
+              <span>${r.name}</span>
+              <span><strong>${fmtNum(r.crit, 0)} ha</strong> <small style="color:#64748b;">(${pctZone.toFixed(1)}% ${isEs ? "de la zona" : "of zone"})</small></span>
+            </div>
+            <div class="zone-stacked-track">
+              <div style="width:${wW.toFixed(1)}%; background:#0284c7;"></div>
+              <div style="width:${wS.toFixed(1)}%; background:#b91c1c;"></div>
+              <div style="width:${wE.toFixed(1)}%; background:#f59e0b;"></div>
+            </div>
+            <div style="font-size:10px; color:#64748b; margin-top:3px;">
+              ${isEs ? "Agua" : "Water"}: <strong>${fmtNum(r.water, 0)}</strong> · ${isEs ? "Suelo" : "Soil"}: <strong>${fmtNum(r.soil, 0)}</strong> · .30–.49: <strong>${fmtNum(r.stress, 0)}</strong> ha
+            </div>
+          </div>`;
+        }).join("")
+      : `<span class="inspector-empty">—</span>`;
   }
 
   function renderInspector() {
@@ -1097,6 +1110,14 @@
       document.getElementById(id).addEventListener("change", (e) => { state.activeAge = e.target.value; computeFiltered(); });
     }
     document.getElementById("filterZone").addEventListener("change", (e) => { state.activeZone = e.target.value; computeFiltered(); if (state.viewMode === "map") fitToFeatures(state.filteredFeatures); });
+    document.getElementById("zoneChartWrap").addEventListener("click", (e) => {
+      const item = e.target.closest("[data-zone-pick]");
+      if (!item) return;
+      const zid = item.getAttribute("data-zone-pick");
+      state.activeZone = state.activeZone === zid ? "all" : zid;
+      computeFiltered();
+      if (state.viewMode === "map") fitToFeatures(state.filteredFeatures);
+    });
     document.getElementById("filterVar").addEventListener("change", (e) => { state.activeVar = e.target.value; computeFiltered(); });
     for (const id of ["filterSearch", "tblSearch"]) {
       document.getElementById(id).addEventListener("input", (e) => { state.searchText = e.target.value; computeFiltered(); });
