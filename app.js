@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  const APP_BUILD = "20261221b";
+  const APP_BUILD = "20261221c";
 
   const BINS = [
     { key: "b0", rgb: [2, 132, 199],   color: "#0284c7", es: "< 0.00 · Agua / Inundación", en: "< 0.00 · Water / Flooding", shortEs: "Agua (<0)", shortEn: "Water (<0)" },
@@ -17,37 +17,37 @@
 
   const DIAG_META = {
     inundacion:      { rank: 1, color: "#0284c7", es: "Inundación (<0)", en: "Flooding (<0)" },
-    maleza_joven:    { rank: 2, color: "#7c3aed", es: "Maleza / Corte Inc. (1–2m)", en: "Weeds / Uncut (1–2m)" },
-    suelo_critico:   { rank: 3, color: "#b91c1c", es: "Suelo / Fallas", en: "Bare Soil / Gaps" },
-    perfil_bimodal:  { rank: 4, color: "#d97706", es: "Perfil Bimodal", en: "Bimodal Hotspot" },
-    desarrollo_bajo: { rank: 5, color: "#ca8a04", es: "Desarrollo Bajo", en: "Low Growth" },
-    acorde_edad:     { rank: 6, color: "#64748b", es: "Acorde a Edad", en: "On Age Curve" },
+    maleza_joven:    { rank: 2, color: "#7c3aed", es: "Verde Alto en Lote Joven (1–2m)", en: "High Green in Young Block (1–2m)" },
+    suelo_critico:   { rank: 3, color: "#b91c1c", es: "Suelo / Áreas Despobladas", en: "Bare Soil / Stand Gaps" },
+    perfil_bimodal:  { rank: 4, color: "#d97706", es: "Lote Desparejo (Foco Interno)", en: "Patchy Block (Internal Hotspot)" },
+    desarrollo_bajo: { rank: 5, color: "#ca8a04", es: "Retraso General", en: "General Lag" },
+    acorde_edad:     { rank: 6, color: "#64748b", es: "Normal para su Edad", en: "Normal for Age" },
   };
 
   const I18N = {
     es: {
-      appTitle: "GeoProfile — Radiografía de Área por Rango NDVI",
-      appSub: "Desglose exacto en 8 rangos (Agua <0 a Vigor ≥0.80) × Edad · 0 Backend · WebGL 60 FPS",
+      appTitle: "GeoProfile — Hectáreas por Rango NDVI",
+      appSub: "Cuánta área tienes en agua (<0), suelo y vigor según la edad · WebGL 60 FPS",
       viewMap: "🗺️ Mapa",
       viewTable: "📋 Tabla",
-      modeDiag: "Diagnóstico × Edad",
-      modeDom: "Rango Mayoritario",
+      modeDiag: "Alertas por Edad",
+      modeDom: "Color Predominante",
       openReport: "📄 Informe PDF",
       openMethod: "ℹ️ Metodología",
-      panelSummary: "Resumen Espectral Filtrado",
+      panelSummary: "Resumen del Área Filtrada",
       reset: "Limpiar",
       kpiHa: "Superficie visible",
       kpiLots: "Tablones visibles",
-      chartDonut: "Proporción por Macro-Estado (Gráfico de Pastel)",
-      chartBars: "Distribución de Hectáreas por Rango NDVI",
-      chartBarsHint: "Haz clic en cualquier barra para aislar en el mapa las sub-áreas exactas de ese rango.",
+      chartDonut: "Reparto General del Área",
+      chartBars: "Hectáreas por Cada Rango NDVI",
+      chartBarsHint: "Haz clic en cualquier barra para ver en el mapa solo las áreas de ese rango.",
       clearBin: "Quitar filtro rango",
-      panelInspector: "Radiografía del Tablón",
-      inspEmpty: "Haz clic sobre cualquier tablón en el mapa para ver su desglose exacto en 8 rangos, su gráfico de pastel individual y su diagnóstico según la edad.",
-      panelZones: "Hectáreas Críticas por Zona (Agua + Suelo + Estrés)",
-      panelFilters: "Filtros Territoriales y de Edad",
-      lblDiag: "Diagnóstico Orientativo",
-      lblAge: "Edad / Etapa Fenológica",
+      panelInspector: "Detalle del Tablón",
+      inspEmpty: "Haz clic sobre cualquier tablón en el mapa para ver cuántas hectáreas tiene en cada rango, su gráfico de pastel y qué alerta corresponde a su edad.",
+      panelZones: "Área con Problemas por Zona (Agua + Suelo + Estrés)",
+      panelFilters: "Filtros",
+      lblDiag: "Tipo de Alerta",
+      lblAge: "Edad de la Caña",
       lblZone: "Zona / Supervisor",
       lblVar: "Variedad de Caña",
       lblSearch: "Buscar código de tablón",
@@ -62,74 +62,74 @@
       fillBtn: "⬡ Relleno Lotes",
       linesBtn: "◻ Bordes",
       tblTitle: "Tabla de Hectáreas por Rango NDVI",
-      tblMeta: "Haz clic en una columna para ordenar o en cualquier fila para volar directo al polígono en el mapa.",
+      tblMeta: "Haz clic en una columna para ordenar o en cualquier fila para ir directo al lote en el mapa.",
       tblBackMap: "🗺️ Volver al Mapa",
-      jumpToTable: "📋 Ver registro en Tabla",
-      allDiag: "Todos los diagnósticos",
+      jumpToTable: "📋 Ver fila en Tabla",
+      allDiag: "Todas las alertas",
       allZones: "Todas las zonas",
       allVars: "Todas las variedades",
       ageOpts: [
         ["all", "Todas las edades"],
-        ["emergencia", "1–2 m (Emergencia / Rebrote)"],
+        ["emergencia", "1–2 m (Recién sembrado / cortado)"],
         ["macollamiento", "3–4 m (Macollamiento)"],
         ["crecimiento", "6–8 m (Crecimiento rápido)"],
-        ["maduracion", "11–12 m (Maduración)"],
+        ["maduracion", "11–12 m (Maduración / Pre-zafra)"],
       ],
-      macroLabels: ["Agua (<0)", "Suelo (0–.29)", "Estrés / Joven (.30–.59)", "Vigor Alto (≥.60)"],
-      dpPills: { "t-dp-all": "Todos", "t-dp-water": "🔵 Inundación", "t-dp-weed": "🟣 Maleza 1–2m", "t-dp-soil": "🔴 Suelo", "t-dp-bi": "🟠 Bimodal", "t-dp-low": "🟡 Bajo", "t-dp-ok": "🟢 Acorde" },
+      macroLabels: ["Agua (<0)", "Suelo (0–.29)", "Brote / Estrés (.30–.59)", "Vigor Alto (≥.60)"],
+      dpPills: { "t-dp-all": "Todos", "t-dp-water": "🔵 Inundación", "t-dp-weed": "🟣 Verde Alto (1–2m)", "t-dp-soil": "🔴 Suelo / Fallas", "t-dp-bi": "🟠 Desparejo", "t-dp-low": "🟡 Retraso", "t-dp-ok": "🟢 Normal" },
     },
     en: {
-      appTitle: "GeoProfile — Area Breakdown by NDVI Range & Age",
-      appSub: "Exact 8-bin hectare profile (Water <0 to Peak ≥0.80) × Age · 0 Backend · WebGL 60 FPS",
+      appTitle: "GeoProfile — Hectares by NDVI Range",
+      appSub: "How many hectares fall in water (<0), bare soil & vigor by crop age · WebGL 60 FPS",
       viewMap: "🗺️ Map",
       viewTable: "📋 Table",
-      modeDiag: "Age Diagnosis",
-      modeDom: "Majority Range",
+      modeDiag: "Age Alerts",
+      modeDom: "Main Range Color",
       openReport: "📄 PDF Report",
       openMethod: "ℹ️ Methodology",
-      panelSummary: "Filtered Spectral Summary",
+      panelSummary: "Filtered Area Summary",
       reset: "Reset",
       kpiHa: "Visible Area",
       kpiLots: "Visible Blocks",
-      chartDonut: "Macro-State Share (Pie Chart)",
-      chartBars: "Hectare Distribution by NDVI Range",
-      chartBarsHint: "Click any bar to isolate the exact pixel sub-areas of that range directly on the map.",
+      chartDonut: "Overall Area Breakdown",
+      chartBars: "Hectares per NDVI Range",
+      chartBarsHint: "Click any bar to show only the sub-areas of that range directly on the map.",
       clearBin: "Clear range filter",
-      panelInspector: "Block Radiograph",
-      inspEmpty: "Click any block on the map to inspect its exact 8-bin hectare breakdown, individual pie chart, and age-adjusted diagnosis.",
-      panelZones: "Critical Hectares by Zone (Water + Soil + Stress)",
-      panelFilters: "Territory & Age Filters",
-      lblDiag: "Indicative Diagnosis",
-      lblAge: "Age / Phenological Stage",
+      panelInspector: "Block Details",
+      inspEmpty: "Click any block on the map to see how many hectares fall in each range, its pie chart, and the alert for its crop age.",
+      panelZones: "Problem Area by Zone (Water + Soil + Stress)",
+      panelFilters: "Filters",
+      lblDiag: "Alert Type",
+      lblAge: "Sugarcane Age",
       lblZone: "Zone / Supervisor",
       lblVar: "Sugarcane Variety",
       lblSearch: "Search block ID",
       panelExport: "Export & Reports",
-      exportCsv: "📊 Export CSV (8 bins)",
+      exportCsv: "📊 Export CSV (8 ranges)",
       grpBase: "BASE",
       grpLayers: "LAYERS",
       baseSat: "🛰️ Satellite (Ref)",
       baseLight: "🗺️ Light Map",
       rgbBtn: "📷 S2 RGB (2026-08-17)",
-      rasterBtn: "🟢 8-Bin NDVI (20m)",
+      rasterBtn: "🟢 8-Range NDVI (20m)",
       fillBtn: "⬡ Block Fill",
       linesBtn: "◻ Borders",
       tblTitle: "Hectares by NDVI Range Table",
-      tblMeta: "Click any column to sort, or click any row to zoom directly to that block on the map.",
+      tblMeta: "Click any column to sort, or click any row to jump directly to that block on the map.",
       tblBackMap: "🗺️ Back to Map",
       jumpToTable: "📋 View row in Table",
-      allDiag: "All diagnoses",
+      allDiag: "All alerts",
       allZones: "All zones",
       allVars: "All varieties",
       ageOpts: [
         ["all", "All ages"],
-        ["emergencia", "1–2 mo (Emergence / Ratoon)"],
+        ["emergencia", "1–2 mo (Newly planted / cut)"],
         ["macollamiento", "3–4 mo (Tillering)"],
         ["crecimiento", "6–8 mo (Grand Growth)"],
-        ["maduracion", "11–12 mo (Ripening)"],
+        ["maduracion", "11–12 mo (Ripening / Pre-Harvest)"],
       ],
-      macroLabels: ["Water (<0)", "Bare Soil (0–.29)", "Stress / Young (.30–.59)", "High Vigor (≥.60)"],
-      dpPills: { "t-dp-all": "All", "t-dp-water": "🔵 Flooding", "t-dp-weed": "🟣 Weeds 1–2m", "t-dp-soil": "🔴 Soil", "t-dp-bi": "🟠 Bimodal", "t-dp-low": "🟡 Low", "t-dp-ok": "🟢 On Curve" },
+      macroLabels: ["Water (<0)", "Bare Soil (0–.29)", "Early / Stress (.30–.59)", "High Vigor (≥.60)"],
+      dpPills: { "t-dp-all": "All", "t-dp-water": "🔵 Flooding", "t-dp-weed": "🟣 High Green (1–2m)", "t-dp-soil": "🔴 Soil / Gaps", "t-dp-bi": "🟠 Patchy", "t-dp-low": "🟡 Lag", "t-dp-ok": "🟢 Normal" },
     },
   };
 
@@ -319,10 +319,10 @@
       </div>
       <div class="insp-diag-box" style="border-left-color:${dm.color};">${isEs ? p.diag_es : p.diag_en}</div>
       <div class="insp-meta">
-        <div class="insp-cell"><span>${isEs ? "Etapa / Edad" : "Stage / Age"}</span><strong>${isEs ? p.etapa_es : p.etapa_en} (${p.edad_meses} m)</strong></div>
+        <div class="insp-cell"><span>${isEs ? "Edad del Cultivo" : "Crop Age"}</span><strong>${isEs ? p.etapa_es : p.etapa_en} (${p.edad_meses} m)</strong></div>
         <div class="insp-cell"><span>${isEs ? "Variedad / Zona" : "Variety / Zone"}</span><strong>${p.variedad} · ${isEs ? p.zona_es : p.zona_en}</strong></div>
-        <div class="insp-cell"><span>${isEs ? "NDVI Media / CV" : "Mean NDVI / CV"}</span><strong>${Number(p.ndvi_media).toFixed(3)} · CV ${Number(p.cv_ndvi_pct).toFixed(1)}%</strong></div>
-        <div class="insp-cell"><span>${isEs ? "Píxeles Sentinel-2" : "Sentinel-2 Pixels"}</span><strong>${p.pixeles_s2} px (20 m)</strong></div>
+        <div class="insp-cell"><span>${isEs ? "Promedio NDVI / Variación" : "Mean NDVI / Spread"}</span><strong>${Number(p.ndvi_media).toFixed(3)} · CV ${Number(p.cv_ndvi_pct).toFixed(1)}%</strong></div>
+        <div class="insp-cell"><span>${isEs ? "Puntos Sentinel-2" : "Sentinel-2 Pixels"}</span><strong>${p.pixeles_s2} px (20 m)</strong></div>
       </div>
       <div id="inspDonut" class="donut-wrap" style="margin-bottom:8px;"></div>
       <div class="bars-wrap" id="inspBarsWrap" style="margin-bottom:9px;">
@@ -984,30 +984,48 @@
   function openMethodModal() {
     const isEs = state.lang === "es";
     document.getElementById("methTitle").textContent = isEs
-      ? "Metodología, Física Espectral (<0 Agua) y Diagnóstico × Edad"
-      : "Methodology, Spectral Physics (<0 Water) & Age Diagnosis";
+      ? "Metodología: Cómo Funciona GeoProfile (Paso a Paso)"
+      : "Methodology: How GeoProfile Works (Step by Step)";
+    document.getElementById("methSub").textContent = isEs
+      ? "Explicación clara de los 8 rangos de NDVI, las reglas según la edad de la caña y los límites técnicos honestos"
+      : "Plain-language guide to the 8 NDVI ranges, crop-age alert rules, and honest technical boundaries";
     document.getElementById("methBody").innerHTML = isEs
       ? `
-        <p><strong>1. Más allá del promedio y la desviación estándar:</strong> Saber que un tablón tiene alta dispersión (<code>CV ≥ 20 %</code>) es solo el primer paso. <strong>4Ruy GeoProfile</strong> descompone cada una de las <strong>1,389 parcelas (142,052.08 ha)</strong> en <strong>8 rangos exactos de NDVI</strong> calculados píxel a píxel desde Sentinel-2 L2A (<code>S2C_17RNK_20260817_0_L2A</code>, <code>2026-08-17</code>, <code>0.48 %</code> nubes, calibración PB04 verificada con <code>offset efectivo = 0.0</code>).</p>
-        <p><strong>2. Física espectral real (incluyendo agua <code>SCL = 6</code>):</strong> A diferencia de los mapas NDVI tradicionales que agrupan todo por debajo de <code>0.30</code>, aquí separamos <strong><code>&lt; 0.00</code> (agua superficial / inundación / drenaje desbordado, en azul)</strong> de <strong><code>0.00 – 0.29</code> (suelo desnudo / áreas despobladas / corte reciente, en rojo)</strong>, y luego tramos exactos de <code>0.1</code> hasta <code>≥ 0.80</code>.</p>
-        <p><strong>3. Matriz Agronómica con Doble Compuerta (<code>%</code> Ó <code>ha absolutas</code>):</strong> Un NDVI de <code>0.38</code> en un tablón de <strong>1–2 meses (Emergencia / Rebrote)</strong> es normal y <strong>no es alerta</strong>. En cambio, si un lote de 1–2 meses presenta <strong>≥ 8 % ó ≥ 5 ha en <code>NDVI ≥ 0.50</code></strong> (ó <strong>≥ 3 % ó ≥ 3 ha en <code>≥ 0.60</code></strong>), dispara <strong>🟣 Exceso Verde / Maleza o Corte Incompleto</strong> porque la caña de 1–2 meses no cierra ese dosel. La doble compuerta evita que lotes grandes (250+ ha) oculten focos reales de 10–15 ha.</p>
+        <p><strong>1. ¿Para qué sirve esta herramienta?</strong> Un promedio de NDVI por lote esconde problemas internos, y saber que un tablón está disparejo (desviación alta) todavía no te dice de qué tamaño es el daño. <strong>4Ruy GeoProfile</strong> mide cada una de las <strong>1,389 parcelas (142,052.08 ha)</strong> con píxeles reales de Sentinel-2 (20 m) y responde directo: <em>¿cuántas hectáreas exactas tengo inundadas, cuántas en suelo desnudo, cuántas en estrés y cuántas en buen vigor?</em></p>
+        <p><strong>2. Cómo leer los botones del mapa (sin confusión):</strong></p>
+        <ul style="margin:0 0 4px 18px; padding:0;">
+          <li><strong>Alertas por Edad:</strong> pinta el tablón según el problema detectado al cruzar sus hectáreas por rango con la edad de la caña (los lotes normales se atenúan en gris).</li>
+          <li><strong>Color Predominante:</strong> pinta el tablón con el color del <strong>rango que ocupa más hectáreas</strong> dentro del lote (<strong>no es el promedio</strong>).</li>
+          <li><strong>RGB S2 (2026-08-17) y NDVI 8-Rangos (20m):</strong> muestran la foto real del satélite de ese mismo día o el mapa píxel a píxel. Al encenderlos se apaga el relleno de polígonos dejando visibles los bordes para ver el terreno limpio.</li>
+          <li><strong>Clic en cualquier barra de rango:</strong> aísla en el mapa <em>únicamente</em> las sub-áreas exactas de ese rango (por ejemplo, ver solo dónde está el agua <code>&lt; 0.00</code> o el parche verde <code>0.60–0.69</code>). Además puedes descargar esas sub-zonas a GeoJSON para QGIS y saltar en 2 vías entre <strong>Mapa ↔ Tabla</strong>.</li>
+        </ul>
+        <p><strong>3. Qué significa cada uno de los 8 rangos de NDVI:</strong></p>
+        <ul style="margin:0 0 4px 18px; padding:0;">
+          <li><strong>🔵 Menor a 0.00 (Agua / Inundación):</strong> el agua absorbe el infrarrojo cercano y da valores negativos. Por eso incluimos la clase oficial <code>SCL = 6</code> (Agua) de Sentinel-2 para detectar encharcamientos reales.</li>
+          <li><strong>🔴 0.00 a 0.29 (Suelo / Áreas despobladas):</strong> tierra expuesta, surco recién sembrado, corte reciente o zonas donde no nació la caña.</li>
+          <li><strong>🟠 0.30 a 0.59 (Brote temprano / Estrés):</strong> normal en caña joven (1–4 meses), pero señal de estrés o retraso si el lote ya tiene 6–8 meses.</li>
+          <li><strong>🟢 0.60 a ≥ 0.80 (Cierre de calle y Vigor óptimo):</strong> cobertura foliar cerrada y alta actividad fotosintética.</li>
+        </ul>
+        <p><strong>4. Por qué la edad cambia por completo la alerta (Reglas con Doble Compuerta: <code>%</code> ó <code>hectáreas</code>):</strong> Un NDVI de <code>0.38</code> en un tablón recién sembrado o cortado (<strong>1–2 meses</strong>) es totalmente normal y <strong>no genera alerta</strong>. En cambio, si ese mismo lote de 1–2 meses tiene <strong>≥ 8 % ó ≥ 5 ha en <code>≥ 0.50</code></strong> (ó <strong>≥ 3 % ó ≥ 3 ha en <code>≥ 0.60</code></strong>), dispara <strong>🟣 Verde Alto en Lote Joven</strong> porque la caña de 1–2 meses no cierra ese dosel: suele ser <strong>maleza o sectores que quedaron sin cortar</strong>. Usamos doble compuerta (<code>%</code> ó <code>ha absolutas</code>) para que un lote gigante de 260 ha no oculte focos reales de 10–15 ha.</p>
         <table class="report-table">
-          <thead><tr><th>Diagnóstico Orientativo</th><th>Regla Determinista Exacta (% Ó ha)</th></tr></thead>
+          <thead><tr><th>Tipo de Alerta</th><th>Cuándo se dispara (regla exacta)</th><th>Qué revisar en campo</th></tr></thead>
           <tbody>
-            <tr><td><strong>🔵 Inundación (&lt;0)</strong></td><td>Área con <code>NDVI &lt; 0.00</code> ≥ <code>3.0 %</code> <strong>ó</strong> ≥ <code>2.0 ha</code></td></tr>
-            <tr><td><strong>🟣 Exceso Verde / Maleza (1–2m)</strong></td><td>En 1–2m: (<code>≥ 0.50</code> ≥ <code>8 %</code> ó ≥ <code>5 ha</code>) <strong>ó</strong> (<code>≥ 0.60</code> ≥ <code>3 %</code> ó ≥ <code>3 ha</code>)</td></tr>
-            <tr><td><strong>🔴 Suelo / Fallas</strong></td><td>En <code>0.00–0.29</code>: ≥<code>15 %</code> ó <code>10 ha</code> (3–4m) · ≥<code>8 %</code> ó <code>6 ha</code> (6–8m) · ≥<code>12 %</code> ó <code>10 ha</code> (11–12m)</td></tr>
-            <tr><td><strong>🟠 Perfil Bimodal</strong></td><td>En 3–12m: ≥<code>40 %</code> en <code>≥ 0.60</code> <strong>Y</strong> (≥<code>15 %</code> ó ≥<code>12 ha</code>) en <code>&lt; 0.50</code></td></tr>
-            <tr><td><strong>🟡 Desarrollo Bajo</strong></td><td>En 6–8m tiene &lt;<code>50 %</code> en <code>≥ 0.70</code>, ó en 3–4m tiene &lt;<code>50 %</code> en <code>≥ 0.40</code></td></tr>
+            <tr><td><strong>🔵 Inundación (&lt;0)</strong></td><td>Agua (<code>&lt; 0.00</code>) ≥ <code>3 %</code> <strong>ó</strong> ≥ <code>2 ha</code> (cualquier edad)</td><td>Drenajes tapados, compuertas o lámina de agua.</td></tr>
+            <tr><td><strong>🟣 Verde Alto (1–2m)</strong></td><td>En 1–2m: (<code>≥ 0.50</code> ≥ <code>8 %</code> ó ≥ <code>5 ha</code>) <strong>ó</strong> (<code>≥ 0.60</code> ≥ <code>3 %</code> ó ≥ <code>3 ha</code>)</td><td>Posible maleza agresiva o sectores sin cortar.</td></tr>
+            <tr><td><strong>🔴 Suelo / Fallas</strong></td><td>En <code>0.00–0.29</code>: ≥<code>15 %</code> ó <code>10 ha</code> (3–4m) · ≥<code>8 %</code> ó <code>6 ha</code> (6–8m) · ≥<code>12 %</code> ó <code>10 ha</code> (11–12m)</td><td>Resiembra (3–4m), pérdida de cepa (6–8m) o corte parcial/volcamiento (11–12m).</td></tr>
+            <tr><td><strong>🟠 Lote Desparejo</strong></td><td>En 3–12m: ≥<code>40 %</code> en <code>≥ 0.60</code> <strong>Y</strong> (≥<code>15 %</code> ó ≥<code>12 ha</code>) en <code>&lt; 0.50</code></td><td>Foco interno oculto (riego, suelo o plaga localizada).</td></tr>
+            <tr><td><strong>🟡 Retraso General</strong></td><td>En 6–8m: &lt;<code>50 %</code> en <code>≥ 0.70</code> · En 3–4m: &lt;<code>50 %</code> en <code>≥ 0.40</code></td><td>Retraso uniforme (nutrición, humedad o variedad).</td></tr>
+            <tr><td><strong>🟢 Normal para su Edad</strong></td><td>No dispara ninguna alerta anterior</td><td>Desarrollo esperado según los meses del cultivo.</td></tr>
           </tbody>
         </table>
-        <p><strong>4. Aislamiento por Rango, Notas Científicas y Conciliación (<code>0.00 ha</code>):</strong> Hacer clic en cualquiera de las 8 barras aísla en RAM solo las sub-áreas píxel a píxel de ese rango (y puedes exportar las sub-zonas de cualquier tablón a GeoJSON para QGIS). <em>Nota técnica honesta:</em> para agua muy turbia/somera conviene complementar NDVI negativo con <strong>MNDWI</strong>, y para discriminar maleza temprana dentro de <code>0.20–0.45</code> se recomienda <strong>SAVI</strong> y bandas <strong>Red-Edge (NDRE/IRECI)</strong>. Todas las hectáreas concilian a <code>0.00 ha</code>.</p>
+        <p><strong>5. Límites técnicos honestos (cero humo):</strong> El NDVI de una sola fecha es un excelente radar de alertas, pero tiene dos límites conocidos en la literatura satelital: (1) el agua muy turbia o poco profunda puede reflejar ligeramente sobre cero, por lo que en estudios de inundación detallada conviene cruzarlo con <strong>MNDWI</strong>; (2) para distinguir maleza temprana cuando el NDVI está entre <code>0.20</code> y <code>0.45</code> se complementa con <strong>SAVI</strong> (que reduce el brillo del suelo) y bandas <strong>Red-Edge (NDRE/IRECI)</strong>.</p>
+        <p><strong>6. Datos reales, suma exacta (<code>0.00 ha</code>) y fechas:</strong> Los 8 rangos, la capa RGB y las estadísticas provienen de la escena real de barrido completo <strong>Sentinel-2 L2A <code>S2C_17RNK_20260817_0_L2A</code> (<code>2026-08-17</code>, <code>0.48 %</code> nubes)</strong> con calibración PB04 verificada (sin doble <em>offset</em>) y conciliación en centésimos enteros (<code>0.00 ha</code> de diferencia al sumar los 8 rangos). El mapa satelital de fondo (<em>Esri World Imagery</em>) es <strong>solo de referencia (otra fecha)</strong>, los polígonos son del catastro público de <em>Palm Beach County GIS</em> y las edades corresponden a un escenario demostrativo.</p>
       `
       : `
-        <p><strong>1. Beyond mean &amp; standard deviation:</strong> Knowing a block has high spread (<code>CV ≥ 20%</code>) is only step one. <strong>4Ruy GeoProfile</strong> decomposes all <strong>1,389 parcels (142,052.08 ha)</strong> into <strong>8 exact NDVI bins</strong> computed pixel-by-pixel from full-swath Sentinel-2 L2A (<code>S2C_17RNK_20260817_0_L2A</code>, <code>2026-08-17</code>, <code>0.48%</code> cloud, PB04 radiometry verified).</p>
-        <p><strong>2. Spectral physics (including water <code>SCL = 6</code>):</strong> We separate <strong><code>&lt; 0.00</code> (surface water / flooding, blue)</strong> from <strong><code>0.00 – 0.29</code> (bare soil / unpopulated gaps, red)</strong>, followed by exact <code>0.1</code> steps up to <code>≥ 0.80</code>.</p>
-        <p><strong>3. Why crop age flips the diagnosis:</strong> An NDVI of <code>0.38</code> in a <strong>1–2 month block (Emergence / Ratoon)</strong> is normal—not an alert. Conversely, if a 1–2 month block shows <strong>≥ 15% area at <code>NDVI ≥ 0.50</code></strong>, it triggers <strong>🟣 Weeds / Unharvested Patches</strong> because 1–2 month cane cannot physically form that canopy yet.</p>
-        <p><strong>4. Exact reconciliation (<code>0.00 ha</code>) &amp; transparency:</strong> All 8 bins reconcile via integer-hundredths Largest Remainder allocation (<code>0.00 ha</code> drift). Esri basemap is reference only (different date) and crop age is a clearly labeled operational demo scenario.</p>
+        <p><strong>1. What this tool solves:</strong> A block average hides internal problems, and knowing a block is uneven still doesn't tell you how many hectares need action. <strong>4Ruy GeoProfile</strong> measures all <strong>1,389 parcels (142,052.08 ha)</strong> pixel-by-pixel from real Sentinel-2 imagery (20 m) and answers directly: <em>how many exact hectares are flooded, bare soil, stressed, or at peak vigor?</em></p>
+        <p><strong>2. How to read the map controls:</strong> <strong>Age Alerts</strong> colors blocks by the alert triggered for their crop age; <strong>Main Range Color</strong> colors each block by the <strong>range covering the most hectares</strong> (not the average); <strong>S2 RGB</strong> and <strong>8-Range NDVI</strong> show the real satellite pass; clicking any of the 8 range bars isolates <em>only</em> those pixel sub-areas on the map, and you can export per-parcel sub-zones to QGIS GeoJSON or jump 2-ways between <strong>Map ↔ Table</strong>.</p>
+        <p><strong>3. Why crop age flips the alert (Dual-Gate Rules: <code>%</code> OR <code>hectares</code>):</strong> An NDVI of <code>0.38</code> in a <strong>1–2 month block</strong> is completely normal—not an alert. Conversely, if a 1–2 month block shows <strong>≥ 8% or ≥ 5 ha at <code>≥ 0.50</code></strong> (or <strong>≥ 3% or ≥ 3 ha at <code>≥ 0.60</code></strong>), it flags <strong>🟣 High Green in Young Block</strong> (likely weeds or uncut cane). Dual gates prevent large 260 ha blocks from hiding real 10–15 ha hotspots.</p>
+        <p><strong>4. Honest technical boundaries &amp; exact reconciliation (<code>0.00 ha</code>):</strong> Shallow turbid floodwater is best refined with <strong>MNDWI</strong>, and early weeds in <code>0.20–0.45</code> with <strong>SAVI</strong> and <strong>Red-Edge (NDRE/IRECI)</strong>. All 8 ranges reconcile to <code>0.00 ha</code> from real Sentinel-2 L2A (<code>2026-08-17</code>, <code>0.48%</code> cloud, includes water <code>SCL = 6</code>, PB04 verified). Esri basemap is reference only (different date) and crop age is a demo scenario.</p>
       `;
     document.getElementById("methodModal").classList.add("open");
   }

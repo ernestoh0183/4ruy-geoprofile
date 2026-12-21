@@ -154,7 +154,7 @@ function startServer() {
     await page.click("#btnLang");
     await new Promise((r) => setTimeout(r, 300));
     const enTitle = await page.evaluate(() => ({ title: document.getElementById("t-app-title").textContent, grp: document.getElementById("t-grp-layers").textContent }));
-    add("U8", 5, "Paridad bilingüe ES/EN", enTitle.title.includes("Area Breakdown") && enTitle.grp === "LAYERS", JSON.stringify(enTitle));
+    add("U8", 5, "Paridad bilingüe ES/EN", enTitle.title.includes("Hectares by NDVI Range") && enTitle.grp === "LAYERS", JSON.stringify(enTitle));
 
     const score = checks.filter((c) => c.status === "PASS").reduce((s, c) => s + c.weight, 0);
     console.log(`=== MATRIZ DE AUDITORIA UX/UI 4RUY GEOPROFILE: ${score}/100 ===`);

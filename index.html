@@ -6,7 +6,7 @@
   <title>4Ruy GeoProfile — Radiografía de Hectáreas por Rango NDVI y Edad</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230052FF'/%3E%3Ctext x='16' y='21' font-family='Arial' font-size='14' font-weight='bold' fill='white' text-anchor='middle'%3E4R%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="styles.css?v=20261221b" />
+  <link rel="stylesheet" href="styles.css?v=20261221c" />
 </head>
 <body>
   <div class="app-shell">
@@ -17,8 +17,8 @@
           <img src="https://www.4ruy.com/wp-content/uploads/2026/10/4Ruy-logo-fondos-claros-300x150.png" alt="4Ruy" style="height:26px; width:auto; display:block;" />
         </a>
         <div class="brand-text">
-          <h1 id="t-app-title">GeoProfile — Radiografía de Área por Rango NDVI</h1>
-          <span id="t-app-sub">Desglose exacto en 8 rangos (Agua &lt;0 a Vigor ≥0.80) × Edad · 0 Backend · WebGL 60 FPS</span>
+          <h1 id="t-app-title">GeoProfile — Hectáreas por Rango NDVI</h1>
+          <span id="t-app-sub">Cuánta área tienes en agua (&lt;0), suelo y vigor según la edad · WebGL 60 FPS</span>
         </div>
       </div>
 
@@ -28,11 +28,11 @@
           <button type="button" id="btnViewTable" class="mode-btn">📋 Tabla</button>
         </div>
         <div class="mode-switch" role="group" aria-label="Coloración de polígonos">
-          <button type="button" id="btnModeDiag" class="mode-btn active" title="Colorea cada tablón por su diagnóstico orientativo (Distribución × Edad)">
-            Diagnóstico × Edad
+          <button type="button" id="btnModeDiag" class="mode-btn active" title="Colorea cada tablón según la alerta detectada al cruzar sus rangos con su edad">
+            Alertas por Edad
           </button>
-          <button type="button" id="btnModeDom" class="mode-btn" title="Colorea cada tablón según el rango que ocupa más hectáreas (moda espacial, NO el promedio)">
-            Rango Mayoritario
+          <button type="button" id="btnModeDom" class="mode-btn" title="Colorea cada tablón según el rango que ocupa más hectáreas (no es el promedio)">
+            Color Predominante
           </button>
         </div>
         <button type="button" id="btnOpenReport" class="btn btn-primary btn-sm">📄 Informe PDF</button>
@@ -53,7 +53,7 @@
         <!-- KPI Summary + Donut Chart -->
         <section class="panel">
           <div class="panel-title">
-            <span id="t-panel-summary">Resumen Espectral Filtrado</span>
+            <span id="t-panel-summary">Resumen del Área Filtrada</span>
             <button type="button" id="btnResetFilters" class="btn btn-sm" style="padding: 2px 8px; font-size: 11px;">Limpiar</button>
           </div>
           <div class="kpi-hero">
@@ -69,17 +69,17 @@
 
           <!-- Chart 1: Donut / Pie Chart (4 Macro States) -->
           <div class="chart-card">
-            <div class="chart-subhead" id="t-chart-donut">Proporción por Macro-Estado (Gráfico de Pastel)</div>
+            <div class="chart-subhead" id="t-chart-donut">Reparto General del Área</div>
             <div id="globalDonutWrap" class="donut-wrap"></div>
           </div>
 
           <!-- Chart 2: 8-Bin Horizontal Bar Chart (Clickable Inverse Filter) -->
           <div class="chart-card">
             <div class="chart-subhead">
-              <span id="t-chart-bars">Distribución de Hectáreas por Rango NDVI</span>
+              <span id="t-chart-bars">Hectáreas por Cada Rango NDVI</span>
               <button type="button" id="btnClearBin" class="btn-link" style="display:none;">Quitar filtro rango</button>
             </div>
-            <div class="chart-hint" id="t-chart-bars-hint">Haz clic en cualquier barra para resaltar los tablones con más hectáreas en ese rango.</div>
+            <div class="chart-hint" id="t-chart-bars-hint">Haz clic en cualquier barra para ver en el mapa solo las áreas de ese rango.</div>
             <div id="globalBarsWrap" class="bars-wrap"></div>
           </div>
         </section>
@@ -87,11 +87,11 @@
         <!-- Selected Parcel Radiograph Inspector (Map -> Table Travel!) -->
         <section class="panel" id="inspectorPanel">
           <div class="panel-title">
-            <span id="t-panel-inspector">Radiografía del Tablón</span>
+            <span id="t-panel-inspector">Detalle del Tablón</span>
           </div>
           <div id="inspectorBody">
             <p class="inspector-empty" id="t-insp-empty">
-              Haz clic sobre cualquier tablón en el mapa para ver su desglose exacto en 8 rangos, su gráfico de pastel individual y su diagnóstico según la edad.
+              Haz clic sobre cualquier tablón en el mapa para ver cuántas hectáreas tiene en cada rango, su gráfico de pastel y qué alerta corresponde a su edad.
             </p>
           </div>
         </section>
@@ -176,14 +176,14 @@
           </div>
 
           <div class="table-filter-bar" id="tableFilterBar">
-            <div class="tbl-pills" id="tblDiagPills" role="group" aria-label="Filtrar por diagnóstico">
+            <div class="tbl-pills" id="tblDiagPills" role="group" aria-label="Filtrar por alerta">
               <button type="button" class="tbl-pill active" data-tdiag="all" id="t-dp-all">Todos</button>
               <button type="button" class="tbl-pill" data-tdiag="inundacion" id="t-dp-water">🔵 Inundación</button>
-              <button type="button" class="tbl-pill" data-tdiag="maleza_joven" id="t-dp-weed">🟣 Maleza 1–2m</button>
-              <button type="button" class="tbl-pill" data-tdiag="suelo_critico" id="t-dp-soil">🔴 Suelo</button>
-              <button type="button" class="tbl-pill" data-tdiag="perfil_bimodal" id="t-dp-bi">🟠 Bimodal</button>
-              <button type="button" class="tbl-pill" data-tdiag="desarrollo_bajo" id="t-dp-low">🟡 Bajo</button>
-              <button type="button" class="tbl-pill" data-tdiag="acorde_edad" id="t-dp-ok">🟢 Acorde</button>
+              <button type="button" class="tbl-pill" data-tdiag="maleza_joven" id="t-dp-weed">🟣 Verde Alto (1–2m)</button>
+              <button type="button" class="tbl-pill" data-tdiag="suelo_critico" id="t-dp-soil">🔴 Suelo / Fallas</button>
+              <button type="button" class="tbl-pill" data-tdiag="perfil_bimodal" id="t-dp-bi">🟠 Desparejo</button>
+              <button type="button" class="tbl-pill" data-tdiag="desarrollo_bajo" id="t-dp-low">🟡 Retraso</button>
+              <button type="button" class="tbl-pill" data-tdiag="acorde_edad" id="t-dp-ok">🟢 Normal</button>
             </div>
             <div class="tbl-inline-controls">
               <select id="tblFilterAge" class="select select-compact" aria-label="Filtrar por edad"></select>
@@ -251,6 +251,6 @@
   </div>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="app.js?v=20261221b"></script>
+  <script src="app.js?v=20261221c"></script>
 </body>
 </html>
