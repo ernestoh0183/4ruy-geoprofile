@@ -43,26 +43,30 @@ def run_audit():
     global_drift = abs(tot_cents - sum(global_bin_cents)) / 100.0
     add("M2", 15, "Conciliación exacta de 8 rangos (0.00 ha deriva por parcela y global)", parcel_drifts == 0 and global_drift == 0.0, f"parcel_drifts={parcel_drifts}, global_drift={global_drift:.2f} ha")
 
-    # M3: Reglas deterministas de Diagnóstico × Edad (6/6 clases pobladas, 0 discrepancias)
+    # M3: Reglas deterministas con doble compuerta (% ó ha) + verificación explícita de CN-0905
     diags = set(f["properties"]["diagnostico"] for f in feats)
     stages = set(f["properties"]["etapa_id"] for f in feats)
     mismatches = 0
+    cn0905_diag = None
     for f in feats:
         p = f["properties"]
         pcts = [float(p[f"pct_b{i}"]) for i in range(8)]
-        has_water = pcts[0] >= 3.0 or float(p["ha_b0"]) >= 2.0
+        has = [float(p[f"ha_b{i}"]) for i in range(8)]
+        has_water = pcts[0] >= 3.0 or has[0] >= 2.0
         st = p["etapa_id"]
         if has_water:
             exp = "inundacion"
         elif st == "emergencia":
-            exp = "maleza_joven" if sum(pcts[4:]) >= 15.0 else "acorde_edad"
-        elif st == "macollamiento" and pcts[1] >= 20.0:
+            p50, h50 = sum(pcts[4:]), round(sum(has[4:]), 2)
+            p60, h60 = sum(pcts[5:]), round(sum(has[5:]), 2)
+            exp = "maleza_joven" if ((p50 >= 8.0 or h50 >= 5.0) or (p60 >= 3.0 or h60 >= 3.0)) else "acorde_edad"
+        elif st == "macollamiento" and (pcts[1] >= 15.0 or has[1] >= 10.0):
             exp = "suelo_critico"
-        elif st == "crecimiento" and pcts[1] >= 10.0:
+        elif st == "crecimiento" and (pcts[1] >= 8.0 or has[1] >= 6.0):
             exp = "suelo_critico"
-        elif st == "maduracion" and pcts[1] >= 15.0:
+        elif st == "maduracion" and (pcts[1] >= 12.0 or has[1] >= 10.0):
             exp = "suelo_critico"
-        elif st in ("crecimiento", "maduracion") and sum(pcts[5:]) >= 40.0 and sum(pcts[:4]) >= 15.0:
+        elif st in ("macollamiento", "crecimiento", "maduracion") and sum(pcts[5:]) >= 40.0 and (sum(pcts[:4]) >= 15.0 or round(sum(has[:4]), 2) >= 12.0):
             exp = "perfil_bimodal"
         elif (st == "crecimiento" and sum(pcts[6:]) < 50.0) or (st == "macollamiento" and sum(pcts[3:]) < 50.0):
             exp = "desarrollo_bajo"
@@ -70,7 +74,9 @@ def run_audit():
             exp = "acorde_edad"
         if p["diagnostico"] != exp:
             mismatches += 1
-    add("M3", 15, "Reglas deterministas Diagnóstico × Edad (4 etapas, 6/6 clases, 0 errores)", mismatches == 0 and len(diags) == 6 and len(stages) == 4, f"mismatches={mismatches}, diags={len(diags)}/6, stages={len(stages)}/4")
+        if p["lote_id"] == "CN-0905":
+            cn0905_diag = p["diagnostico"]
+    add("M3", 15, "Matriz doble compuerta (% ó ha) + CN-0905=maleza_joven (0 errores)", mismatches == 0 and len(diags) == 6 and len(stages) == 4 and cn0905_diag == "maleza_joven", f"mismatches={mismatches}, diags={len(diags)}/6, stages={len(stages)}/4, CN-0905={cn0905_diag}")
 
     # M4: Radiometría física (NDVI <= 0.92), 0 NaN y 0 RGB nodata
     max_ndvi = max(float(f["properties"]["ndvi_media"]) for f in feats)

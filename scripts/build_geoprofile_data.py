@@ -77,79 +77,82 @@ def allocate_cents_exact(total_ha, counts_8):
 
 def diagnose_parcel(stage_id, ha_bins, pct_bins):
     """
-    Reglas deterministas de Diagnóstico Orientativo (Distribución por Rangos × Edad):
-      1. inundacion:          b0 (<0.00) >= 3.0% o >= 2.0 ha
-      2. maleza_joven:        en emergencia (1-2 m), área con NDVI >= 0.50 (b4+b5+b6+b7) >= 15.0%
-      3. suelo_critico:       b1 (0.00-0.29) >= 20% (3-4m), >= 10% (6-8m), >= 15% (11-12m)
-                              (en 1-2m suelo desnudo es normal, NO dispara alerta de suelo)
-      4. perfil_bimodal:      en 6-8m u 11-12m, vigor alto (>=0.60: b5+b6+b7) >= 40% Y débil (<0.50: b0..b3) >= 15%
-      5. desarrollo_bajo:     en 6-8m área >=0.70 (b6+b7) < 50%, ó en 3-4m área >=0.40 (b3..b7) < 50%
+    Matriz Agronómica con Doble Compuerta (% del tablón Ó hectáreas absolutas):
+      1. inundacion:          b0 (<0.00) >= 3.0% ó >= 2.0 ha
+      2. maleza_joven:        en emergencia (1-2 m), (NDVI >= 0.50: >= 8.0% ó >= 5.0 ha)
+                              ó (NDVI >= 0.60: >= 3.0% ó >= 3.0 ha)
+      3. suelo_critico:       en 3-4m (>= 15% ó >= 10 ha), 6-8m (>= 8% ó >= 6 ha),
+                              11-12m (>= 12% ó >= 10 ha) en b1 (0.00-0.29)
+      4. perfil_bimodal:      en 3-12m, vigor alto (>=0.60) >= 40% Y débil (<0.50: >= 15% ó >= 12 ha)
+      5. desarrollo_bajo:     en 6-8m área >=0.70 < 50%, ó en 3-4m área >=0.40 < 50%
       6. acorde_edad:         resto (distribución coherente con la etapa fenológica)
     """
     p_water = pct_bins[0]
     h_water = ha_bins[0]
     p_soil = pct_bins[1]
+    h_soil = ha_bins[1]
     p_ge40 = sum(pct_bins[3:])
     p_ge50 = sum(pct_bins[4:])
+    h_ge50 = round(sum(ha_bins[4:]), 2)
     p_ge60 = sum(pct_bins[5:])
+    h_ge60 = round(sum(ha_bins[5:]), 2)
     p_ge70 = sum(pct_bins[6:])
     p_lt50 = sum(pct_bins[:4])
+    h_lt50 = round(sum(ha_bins[:4]), 2)
 
     if p_water >= 3.0 or h_water >= 2.0:
         return (
             "inundacion",
-            f"Agua superficial real ({h_water:.2f} ha / {p_water:.1f} % con NDVI < 0.00): posible encharcamiento o drenaje desbordado.",
-            f"Real surface water ({h_water:.2f} ha / {p_water:.1f}% with NDVI < 0.00): possible waterlogging or blocked drainage.",
+            f"Regla Inundación: {h_water:.2f} ha ({p_water:.1f} %) con NDVI < 0.00 (umbral ≥ 3 % ó ≥ 2 ha). Posible encharcamiento o drenaje desbordado.",
+            f"Flooding rule: {h_water:.2f} ha ({p_water:.1f}%) at NDVI < 0.00 (trigger ≥ 3% or ≥ 2 ha). Possible waterlogging or blocked drainage.",
         )
 
     if stage_id == "emergencia":
-        if p_ge50 >= 15.0:
-            h_weed = round(sum(ha_bins[4:]), 2)
+        if (p_ge50 >= 8.0 or h_ge50 >= 5.0) or (p_ge60 >= 3.0 or h_ge60 >= 3.0):
             return (
                 "maleza_joven",
-                f"Lote de 1–2 meses con {h_weed:.2f} ha ({p_ge50:.1f} %) en NDVI ≥ 0.50: la caña recién sembrada/cortada no cierra dosel; probable maleza o corte incompleto.",
-                f"1–2 mo block has {h_weed:.2f} ha ({p_ge50:.1f}%) at NDVI ≥ 0.50: newly planted/cut cane cannot reach this canopy; likely weeds or unharvested patches.",
+                f"Regla Exceso Verde (1–2 m): {h_ge50:.2f} ha ({p_ge50:.1f} %) en NDVI ≥ 0.50 ({h_ge60:.2f} ha en ≥ 0.60). A 1–2 meses la caña no cierra ese dosel: revisar maleza o corte incompleto.",
+                f"Early Green Excess (1–2 mo): {h_ge50:.2f} ha ({p_ge50:.1f}%) at NDVI ≥ 0.50 ({h_ge60:.2f} ha ≥ 0.60). 1–2 mo cane cannot form this canopy: inspect for weeds or uncut cane.",
             )
         return (
             "acorde_edad",
-            f"Lote de 1–2 meses en emergencia normal ({p_soil + pct_bins[2] + pct_bins[3]:.1f} % entre 0.00 y 0.49; suelo y brotes tempranos esperados).",
-            f"1–2 mo block in normal emergence ({p_soil + pct_bins[2] + pct_bins[3]:.1f}% between 0.00–0.49; bare soil and early shoots are expected).",
+            f"Emergencia normal (1–2 m): {p_soil + pct_bins[2] + pct_bins[3]:.1f} % entre 0.00–0.49 sin parches verdes anómalos (≥0.50: {h_ge50:.2f} ha).",
+            f"Normal emergence (1–2 mo): {p_soil + pct_bins[2] + pct_bins[3]:.1f}% in 0.00–0.49 with no anomalous high-green patches (≥0.50: {h_ge50:.2f} ha).",
         )
 
-    if stage_id == "macollamiento" and p_soil >= 20.0:
+    if stage_id == "macollamiento" and (p_soil >= 15.0 or h_soil >= 10.0):
         return (
             "suelo_critico",
-            f"Macollamiento (3–4 m) con {ha_bins[1]:.2f} ha ({p_soil:.1f} %) en suelo desnudo (0.00–0.29): evaluar fallas de germinación y resiembra.",
-            f"Tillering (3–4 mo) shows {ha_bins[1]:.2f} ha ({p_soil:.1f}%) bare soil (0.00–0.29): check germination gaps and replanting.",
+            f"Regla Suelo (3–4 m): {h_soil:.2f} ha ({p_soil:.1f} %) en 0.00–0.29 (umbral ≥ 15 % ó ≥ 10 ha). Evaluar fallas de germinación y resiembra.",
+            f"Bare Soil rule (3–4 mo): {h_soil:.2f} ha ({p_soil:.1f}%) in 0.00–0.29 (trigger ≥ 15% or ≥ 10 ha). Inspect germination gaps and replanting.",
         )
 
-    if stage_id == "crecimiento" and p_soil >= 10.0:
+    if stage_id == "crecimiento" and (p_soil >= 8.0 or h_soil >= 6.0):
         return (
             "suelo_critico",
-            f"Crecimiento rápido (6–8 m) con {ha_bins[1]:.2f} ha ({p_soil:.1f} %) despobladas (0.00–0.29): pérdida localizada de cepa o área improductiva.",
-            f"Grand growth (6–8 mo) shows {ha_bins[1]:.2f} ha ({p_soil:.1f}%) unpopulated (0.00–0.29): localized stand loss.",
+            f"Regla Suelo (6–8 m): {h_soil:.2f} ha ({p_soil:.1f} %) despobladas en 0.00–0.29 (umbral ≥ 8 % ó ≥ 6 ha). Pérdida localizada de cepa.",
+            f"Bare Soil rule (6–8 mo): {h_soil:.2f} ha ({p_soil:.1f}%) unpopulated in 0.00–0.29 (trigger ≥ 8% or ≥ 6 ha). Localized stand loss.",
         )
 
-    if stage_id == "maduracion" and p_soil >= 15.0:
+    if stage_id == "maduracion" and (p_soil >= 12.0 or h_soil >= 10.0):
         return (
             "suelo_critico",
-            f"Maduración (11–12 m) con {ha_bins[1]:.2f} ha ({p_soil:.1f} %) en 0.00–0.29: posible corte parcial, quema o volcamiento severo.",
-            f"Ripening (11–12 mo) shows {ha_bins[1]:.2f} ha ({p_soil:.1f}%) at 0.00–0.29: possible partial harvest, burn, or severe lodging.",
+            f"Regla Suelo (11–12 m): {h_soil:.2f} ha ({p_soil:.1f} %) en 0.00–0.29 (umbral ≥ 12 % ó ≥ 10 ha). Posible corte parcial, quema o volcamiento severo.",
+            f"Bare Soil rule (11–12 mo): {h_soil:.2f} ha ({p_soil:.1f}%) in 0.00–0.29 (trigger ≥ 12% or ≥ 10 ha). Possible partial harvest, burn, or severe lodging.",
         )
 
-    if stage_id in ("crecimiento", "maduracion") and p_ge60 >= 40.0 and p_lt50 >= 15.0:
-        h_weak = round(sum(ha_bins[:4]), 2)
+    if stage_id in ("macollamiento", "crecimiento", "maduracion") and p_ge60 >= 40.0 and (p_lt50 >= 15.0 or h_lt50 >= 12.0):
         return (
             "perfil_bimodal",
-            f"Perfil bimodal: coexisten {p_ge60:.1f} % de dosel alto (≥0.60) y {h_weak:.2f} ha ({p_lt50:.1f} %) débiles (<0.50). El promedio oculta un foco interno.",
-            f"Bimodal profile: {p_ge60:.1f}% high canopy (≥0.60) coexists with {h_weak:.2f} ha ({p_lt50:.1f}%) weak area (<0.50). Block mean hides an internal hotspot.",
+            f"Regla Bimodal: coexisten {p_ge60:.1f} % de dosel alto (≥0.60) y {h_lt50:.2f} ha ({p_lt50:.1f} %) débiles (<0.50). El promedio oculta un foco interno.",
+            f"Bimodal rule: {p_ge60:.1f}% high canopy (≥0.60) coexists with {h_lt50:.2f} ha ({p_lt50:.1f}%) weak area (<0.50). Block mean hides an internal hotspot.",
         )
 
     if (stage_id == "crecimiento" and p_ge70 < 50.0) or (stage_id == "macollamiento" and p_ge40 < 50.0):
         return (
             "desarrollo_bajo",
-            f"Desarrollo general por debajo de la curva de edad (solo {p_ge70 if stage_id == 'crecimiento' else p_ge40:.1f} % en el rango objetivo).",
-            f"Overall canopy lags behind age curve (only {p_ge70 if stage_id == 'crecimiento' else p_ge40:.1f}% within target range).",
+            f"Regla Desarrollo Bajo: solo {p_ge70 if stage_id == 'crecimiento' else p_ge40:.1f} % alcanza el rango objetivo de la etapa.",
+            f"Low Growth rule: only {p_ge70 if stage_id == 'crecimiento' else p_ge40:.1f}% reaches the target canopy range for this stage.",
         )
 
     return (

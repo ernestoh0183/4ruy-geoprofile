@@ -2,17 +2,17 @@
 (() => {
   "use strict";
 
-  const APP_BUILD = "20261221a";
+  const APP_BUILD = "20261221b";
 
   const BINS = [
-    { key: "b0", color: "#0284c7", es: "< 0.00 · Agua / Inundación", en: "< 0.00 · Water / Flooding", shortEs: "Agua (<0)", shortEn: "Water (<0)" },
-    { key: "b1", color: "#b91c1c", es: "0.00 – 0.29 · Suelo / Despoblado", en: "0.00 – 0.29 · Bare Soil / Gaps", shortEs: "Suelo (.0–.29)", shortEn: "Soil (.0–.29)" },
-    { key: "b2", color: "#ea580c", es: "0.30 – 0.39 · Emergencia / Daño", en: "0.30 – 0.39 · Emergence / Stress", shortEs: "0.30–0.39", shortEn: "0.30–0.39" },
-    { key: "b3", color: "#f59e0b", es: "0.40 – 0.49 · Baja cobertura", en: "0.40 – 0.49 · Low Canopy", shortEs: "0.40–0.49", shortEn: "0.40–0.49" },
-    { key: "b4", color: "#eab308", es: "0.50 – 0.59 · Cobertura media", en: "0.50 – 0.59 · Mid Canopy", shortEs: "0.50–0.59", shortEn: "0.50–0.59" },
-    { key: "b5", color: "#84cc16", es: "0.60 – 0.69 · Cierre de calle", en: "0.60 – 0.69 · Canopy Closing", shortEs: "0.60–0.69", shortEn: "0.60–0.69" },
-    { key: "b6", color: "#16a34a", es: "0.70 – 0.79 · Alta actividad", en: "0.70 – 0.79 · High Activity", shortEs: "0.70–0.79", shortEn: "0.70–0.79" },
-    { key: "b7", color: "#15803d", es: "≥ 0.80 · Vigor óptimo", en: "≥ 0.80 · Peak Vigor", shortEs: "≥ 0.80", shortEn: "≥ 0.80" },
+    { key: "b0", rgb: [2, 132, 199],   color: "#0284c7", es: "< 0.00 · Agua / Inundación", en: "< 0.00 · Water / Flooding", shortEs: "Agua (<0)", shortEn: "Water (<0)" },
+    { key: "b1", rgb: [185, 28, 28],   color: "#b91c1c", es: "0.00 – 0.29 · Suelo / Despoblado", en: "0.00 – 0.29 · Bare Soil / Gaps", shortEs: "Suelo (.0–.29)", shortEn: "Soil (.0–.29)" },
+    { key: "b2", rgb: [234, 88, 12],   color: "#ea580c", es: "0.30 – 0.39 · Emergencia / Daño", en: "0.30 – 0.39 · Emergence / Stress", shortEs: "0.30–0.39", shortEn: "0.30–0.39" },
+    { key: "b3", rgb: [245, 158, 11],  color: "#f59e0b", es: "0.40 – 0.49 · Baja cobertura", en: "0.40 – 0.49 · Low Canopy", shortEs: "0.40–0.49", shortEn: "0.40–0.49" },
+    { key: "b4", rgb: [234, 179, 8],   color: "#eab308", es: "0.50 – 0.59 · Cobertura media", en: "0.50 – 0.59 · Mid Canopy", shortEs: "0.50–0.59", shortEn: "0.50–0.59" },
+    { key: "b5", rgb: [132, 204, 22],  color: "#84cc16", es: "0.60 – 0.69 · Cierre de calle", en: "0.60 – 0.69 · Canopy Closing", shortEs: "0.60–0.69", shortEn: "0.60–0.69" },
+    { key: "b6", rgb: [22, 163, 74],   color: "#16a34a", es: "0.70 – 0.79 · Alta actividad", en: "0.70 – 0.79 · High Activity", shortEs: "0.70–0.79", shortEn: "0.70–0.79" },
+    { key: "b7", rgb: [21, 128, 61],   color: "#15803d", es: "≥ 0.80 · Vigor óptimo", en: "≥ 0.80 · Peak Vigor", shortEs: "≥ 0.80", shortEn: "≥ 0.80" },
   ];
 
   const DIAG_META = {
@@ -31,7 +31,7 @@
       viewMap: "🗺️ Mapa",
       viewTable: "📋 Tabla",
       modeDiag: "Diagnóstico × Edad",
-      modeDom: "Rango Dominante",
+      modeDom: "Rango Mayoritario",
       openReport: "📄 Informe PDF",
       openMethod: "ℹ️ Metodología",
       panelSummary: "Resumen Espectral Filtrado",
@@ -40,7 +40,7 @@
       kpiLots: "Tablones visibles",
       chartDonut: "Proporción por Macro-Estado (Gráfico de Pastel)",
       chartBars: "Distribución de Hectáreas por Rango NDVI",
-      chartBarsHint: "Haz clic en cualquier barra para resaltar los tablones con más hectáreas en ese rango.",
+      chartBarsHint: "Haz clic en cualquier barra para aislar en el mapa las sub-áreas exactas de ese rango.",
       clearBin: "Quitar filtro rango",
       panelInspector: "Radiografía del Tablón",
       inspEmpty: "Haz clic sobre cualquier tablón en el mapa para ver su desglose exacto en 8 rangos, su gráfico de pastel individual y su diagnóstico según la edad.",
@@ -84,7 +84,7 @@
       viewMap: "🗺️ Map",
       viewTable: "📋 Table",
       modeDiag: "Age Diagnosis",
-      modeDom: "Dominant Range",
+      modeDom: "Majority Range",
       openReport: "📄 PDF Report",
       openMethod: "ℹ️ Methodology",
       panelSummary: "Filtered Spectral Summary",
@@ -93,7 +93,7 @@
       kpiLots: "Visible Blocks",
       chartDonut: "Macro-State Share (Pie Chart)",
       chartBars: "Hectare Distribution by NDVI Range",
-      chartBarsHint: "Click any bar to highlight blocks with the most hectares in that spectral range.",
+      chartBarsHint: "Click any bar to isolate the exact pixel sub-areas of that range directly on the map.",
       clearBin: "Clear range filter",
       panelInspector: "Block Radiograph",
       inspEmpty: "Click any block on the map to inspect its exact 8-bin hectare breakdown, individual pie chart, and age-adjusted diagnosis.",
@@ -154,6 +154,10 @@
     filteredFeatures: [],
     selectedFeature: null,
     highlightedLotId: null,
+    ndviImgW: 0,
+    ndviImgH: 0,
+    ndviPixels: null,
+    isoCache: {},
     map: null,
     mapLoaded: false,
   };
@@ -321,22 +325,184 @@
         <div class="insp-cell"><span>${isEs ? "Píxeles Sentinel-2" : "Sentinel-2 Pixels"}</span><strong>${p.pixeles_s2} px (20 m)</strong></div>
       </div>
       <div id="inspDonut" class="donut-wrap" style="margin-bottom:8px;"></div>
-      <div class="bars-wrap" style="margin-bottom:9px;">
+      <div class="bars-wrap" id="inspBarsWrap" style="margin-bottom:9px;">
         ${BINS.map((b, i) => `
-          <div style="font-size:10.5px;">
+          <button type="button" class="bin-row${state.activeBin === b.key ? " active" : ""}" data-insp-bin="${b.key}" style="padding:3px 5px;" title="${isEs ? "Clic para aislar solo las sub-áreas de este rango en el mapa" : "Click to isolate only this range on the map"}">
             <div class="bin-top">
               <span class="bin-name"><span class="bin-swatch" style="background:${b.color};"></span>${isEs ? b.shortEs : b.shortEn}</span>
               <span class="bin-stats">${fmtNum(binsHa[i], 2)} ha (${binsPct[i].toFixed(1)}%)</span>
             </div>
             <div class="bin-track"><div class="bin-fill" style="width:${Math.max(binsPct[i] > 0 ? 1.5 : 0, binsPct[i]).toFixed(1)}%; background:${b.color};"></div></div>
-          </div>
+          </button>
         `).join("")}
       </div>
-      <button type="button" id="btnJumpToTable" class="btn btn-primary btn-sm" style="width:100%;">${L.jumpToTable}</button>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+        <button type="button" id="btnJumpToTable" class="btn btn-primary btn-sm">${L.jumpToTable}</button>
+        <button type="button" id="btnExportSubzones" class="btn btn-sm">${isEs ? "🗺️ Sub-zonas GeoJSON" : "🗺️ Sub-zones GeoJSON"}</button>
+      </div>
     `;
 
     renderDonut("inspDonut", binsHa, Number(p.hectareas), 88);
     document.getElementById("btnJumpToTable").addEventListener("click", () => jumpFromMapToTable(p.lote_id));
+    document.getElementById("btnExportSubzones").addEventListener("click", () => exportParcelSubzonesGeoJson(state.selectedFeature));
+    document.getElementById("inspBarsWrap").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-insp-bin]");
+      if (!btn) return;
+      toggleActiveBin(btn.getAttribute("data-insp-bin"));
+    });
+  }
+
+  function preloadNdviRasterPixels() {
+    const m = state.rawData?.metadata;
+    if (!m?.ndvi_raster_url || state.ndviPixels) return;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      state.ndviImgW = c.width;
+      state.ndviImgH = c.height;
+      state.ndviPixels = ctx.getImageData(0, 0, c.width, c.height).data;
+      if (state.activeBin && state.mapLoaded) updateBinIsolationLayer();
+    };
+    img.src = `${m.ndvi_raster_url}?v=${APP_BUILD}`;
+  }
+
+  function buildBinIsolationUrl(binKey) {
+    if (state.isoCache[binKey]) return state.isoCache[binKey];
+    if (!state.ndviPixels) return null;
+    const b = BINS.find((x) => x.key === binKey);
+    if (!b) return null;
+    const [tr, tg, tb] = b.rgb;
+    const w = state.ndviImgW, h = state.ndviImgH;
+    const src = state.ndviPixels;
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const ctx = c.getContext("2d");
+    const out = ctx.createImageData(w, h);
+    const dst = out.data;
+    for (let i = 0; i < src.length; i += 4) {
+      if (src[i + 3] > 30 && Math.abs(src[i] - tr) <= 14 && Math.abs(src[i + 1] - tg) <= 14 && Math.abs(src[i + 2] - tb) <= 14) {
+        dst[i] = tr; dst[i + 1] = tg; dst[i + 2] = tb; dst[i + 3] = 242;
+      }
+    }
+    ctx.putImageData(out, 0, 0);
+    const url = c.toDataURL("image/png");
+    state.isoCache[binKey] = url;
+    return url;
+  }
+
+  function updateBinIsolationLayer() {
+    const map = state.map;
+    const m = state.rawData?.metadata;
+    if (!map || !m?.ndvi_raster_coords) return;
+    if (!state.activeBin) {
+      if (map.getLayer("s2-bin-iso-layer")) map.setLayoutProperty("s2-bin-iso-layer", "visibility", "none");
+      return;
+    }
+    const url = buildBinIsolationUrl(state.activeBin);
+    if (!url) return;
+    if (!map.getSource("s2-bin-iso")) {
+      map.addSource("s2-bin-iso", { type: "image", url, coordinates: m.ndvi_raster_coords });
+      map.addLayer(
+        { id: "s2-bin-iso-layer", type: "raster", source: "s2-bin-iso", paint: { "raster-opacity": 0.96, "raster-resampling": "nearest" } },
+        map.getLayer("parcels-line") ? "parcels-line" : undefined
+      );
+    } else {
+      map.getSource("s2-bin-iso").updateImage({ url, coordinates: m.ndvi_raster_coords });
+      map.setLayoutProperty("s2-bin-iso-layer", "visibility", "visible");
+    }
+  }
+
+  function pointInRing(x, y, ring) {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+      if (((yi > y) !== (yj > y)) && (x < ((xj - xi) * (y - yi)) / (yj - yi + 1e-12) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+
+  function exportParcelSubzonesGeoJson(feat) {
+    if (!feat || !state.ndviPixels || !state.rawData?.metadata?.ndvi_raster_coords) return;
+    const p = feat.properties;
+    const ring = feat.geometry.coordinates[0];
+    const coords = state.rawData.metadata.ndvi_raster_coords;
+    const wLon = coords[0][0], nLat = coords[0][1], eLon = coords[2][0], sLat = coords[2][1];
+    const W = state.ndviImgW, H = state.ndviImgH, src = state.ndviPixels;
+    const dx = (eLon - wLon) / W, dy = (nLat - sLat) / H;
+
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const pt of ring) {
+      if (pt[0] < minX) minX = pt[0]; if (pt[1] < minY) minY = pt[1];
+      if (pt[0] > maxX) maxX = pt[0]; if (pt[1] > maxY) maxY = pt[1];
+    }
+    const c0 = Math.max(0, Math.floor((minX - wLon) / dx));
+    const c1 = Math.min(W - 1, Math.ceil((maxX - wLon) / dx));
+    const r0 = Math.max(0, Math.floor((nLat - maxY) / dy));
+    const r1 = Math.min(H - 1, Math.ceil((nLat - minY) / dy));
+
+    const matchBin = (r, g, b, a) => {
+      if (a <= 30) return -1;
+      for (let k = 0; k < BINS.length; k++) {
+        const [tr, tg, tb] = BINS[k].rgb;
+        if (Math.abs(r - tr) <= 14 && Math.abs(g - tg) <= 14 && Math.abs(b - tb) <= 14) return k;
+      }
+      return -1;
+    };
+
+    // Merge contiguous horizontal pixel runs per row & bin into clean lightweight polygons
+    const outFeats = [];
+    for (let row = r0; row <= r1; row++) {
+      const latTop = nLat - row * dy, latBot = nLat - (row + 1) * dy, latMid = (latTop + latBot) / 2;
+      let runBin = -1, runStart = -1;
+      const flush = (endCol) => {
+        if (runBin < 0) return;
+        const bObj = BINS[runBin];
+        const x0 = Number((wLon + runStart * dx).toFixed(6));
+        const x1 = Number((wLon + (endCol + 1) * dx).toFixed(6));
+        const y0 = Number(latBot.toFixed(6));
+        const y1 = Number(latTop.toFixed(6));
+        outFeats.push({
+          type: "Feature",
+          properties: { lote_id: p.lote_id, bin_key: bObj.key, rango_ndvi: bObj.es, color: bObj.color, edad_meses: p.edad_meses },
+          geometry: { type: "Polygon", coordinates: [[[x0, y1], [x1, y1], [x1, y0], [x0, y0], [x0, y1]]] },
+        });
+        runBin = -1;
+      };
+      for (let col = c0; col <= c1; col++) {
+        const lonMid = wLon + (col + 0.5) * dx;
+        const idx = (row * W + col) * 4;
+        const bk = pointInRing(lonMid, latMid, ring) ? matchBin(src[idx], src[idx + 1], src[idx + 2], src[idx + 3]) : -1;
+        if (bk !== runBin) { flush(col - 1); runBin = bk; runStart = col; }
+      }
+      flush(c1);
+    }
+
+    const blob = new Blob([JSON.stringify({ type: "FeatureCollection", metadata: { lote_id: p.lote_id, total_subzonas: outFeats.length }, features: outFeats })], { type: "application/geo+json;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `4ruy_geoprofile_${p.lote_id}_subzonas.geojson`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function toggleActiveBin(bk) {
+    state.activeBin = state.activeBin === bk ? null : bk;
+    if (state.activeBin) {
+      state.showParcelFill = false;
+      state.showNdviRaster = false;
+      state.showParcelLines = true;
+    } else {
+      state.showParcelFill = true;
+    }
+    syncLayerButtons();
+    computeFiltered();
+    renderInspector();
   }
 
   function jumpFromMapToTable(lotId) {
@@ -441,6 +607,7 @@
       map.setLayoutProperty("parcels-fill", "visibility", state.showParcelFill ? "visible" : "none");
       map.setLayoutProperty("parcels-line", "visibility", state.showParcelLines ? "visible" : "none");
       mountS2Rasters();
+      updateBinIsolationLayer();
       return;
     }
 
@@ -823,18 +990,18 @@
       ? `
         <p><strong>1. Más allá del promedio y la desviación estándar:</strong> Saber que un tablón tiene alta dispersión (<code>CV ≥ 20 %</code>) es solo el primer paso. <strong>4Ruy GeoProfile</strong> descompone cada una de las <strong>1,389 parcelas (142,052.08 ha)</strong> en <strong>8 rangos exactos de NDVI</strong> calculados píxel a píxel desde Sentinel-2 L2A (<code>S2C_17RNK_20260817_0_L2A</code>, <code>2026-08-17</code>, <code>0.48 %</code> nubes, calibración PB04 verificada con <code>offset efectivo = 0.0</code>).</p>
         <p><strong>2. Física espectral real (incluyendo agua <code>SCL = 6</code>):</strong> A diferencia de los mapas NDVI tradicionales que agrupan todo por debajo de <code>0.30</code>, aquí separamos <strong><code>&lt; 0.00</code> (agua superficial / inundación / drenaje desbordado, en azul)</strong> de <strong><code>0.00 – 0.29</code> (suelo desnudo / áreas despobladas / corte reciente, en rojo)</strong>, y luego tramos exactos de <code>0.1</code> hasta <code>≥ 0.80</code>.</p>
-        <p><strong>3. Por qué la edad cambia completamente el diagnóstico:</strong> Un NDVI de <code>0.38</code> en un tablón de <strong>1–2 meses (Emergencia / Rebrote)</strong> es totalmente normal y <strong>no es alerta</strong>. Por el contrario, si ese mismo tablón recién sembrado o cortado tiene <strong>≥ 15 % del área con <code>NDVI ≥ 0.50</code></strong>, dispara la alerta <strong>🟣 Maleza / Corte Incompleto</strong> porque la caña de 1–2 meses no cierra dosel todavía.</p>
+        <p><strong>3. Matriz Agronómica con Doble Compuerta (<code>%</code> Ó <code>ha absolutas</code>):</strong> Un NDVI de <code>0.38</code> en un tablón de <strong>1–2 meses (Emergencia / Rebrote)</strong> es normal y <strong>no es alerta</strong>. En cambio, si un lote de 1–2 meses presenta <strong>≥ 8 % ó ≥ 5 ha en <code>NDVI ≥ 0.50</code></strong> (ó <strong>≥ 3 % ó ≥ 3 ha en <code>≥ 0.60</code></strong>), dispara <strong>🟣 Exceso Verde / Maleza o Corte Incompleto</strong> porque la caña de 1–2 meses no cierra ese dosel. La doble compuerta evita que lotes grandes (250+ ha) oculten focos reales de 10–15 ha.</p>
         <table class="report-table">
-          <thead><tr><th>Diagnóstico Orientativo</th><th>Regla Determinista Exacta</th></tr></thead>
+          <thead><tr><th>Diagnóstico Orientativo</th><th>Regla Determinista Exacta (% Ó ha)</th></tr></thead>
           <tbody>
-            <tr><td><strong>🔵 Inundación (&lt;0)</strong></td><td>Área con <code>NDVI &lt; 0.00</code> ≥ <code>3.0 %</code> ó ≥ <code>2.0 ha</code></td></tr>
-            <tr><td><strong>🟣 Maleza / Corte Inc. (1–2m)</strong></td><td>En 1–2 meses, área con <code>NDVI ≥ 0.50</code> ≥ <code>15.0 %</code></td></tr>
-            <tr><td><strong>🔴 Suelo / Fallas</strong></td><td>Área en <code>0.00–0.29</code> ≥ <code>20 %</code> (3–4m), ≥ <code>10 %</code> (6–8m) ó ≥ <code>15 %</code> (11–12m)</td></tr>
-            <tr><td><strong>🟠 Perfil Bimodal</strong></td><td>En 6–12 meses coexisten ≥ <code>40 %</code> en <code>≥ 0.60</code> Y ≥ <code>15 %</code> en <code>&lt; 0.50</code></td></tr>
+            <tr><td><strong>🔵 Inundación (&lt;0)</strong></td><td>Área con <code>NDVI &lt; 0.00</code> ≥ <code>3.0 %</code> <strong>ó</strong> ≥ <code>2.0 ha</code></td></tr>
+            <tr><td><strong>🟣 Exceso Verde / Maleza (1–2m)</strong></td><td>En 1–2m: (<code>≥ 0.50</code> ≥ <code>8 %</code> ó ≥ <code>5 ha</code>) <strong>ó</strong> (<code>≥ 0.60</code> ≥ <code>3 %</code> ó ≥ <code>3 ha</code>)</td></tr>
+            <tr><td><strong>🔴 Suelo / Fallas</strong></td><td>En <code>0.00–0.29</code>: ≥<code>15 %</code> ó <code>10 ha</code> (3–4m) · ≥<code>8 %</code> ó <code>6 ha</code> (6–8m) · ≥<code>12 %</code> ó <code>10 ha</code> (11–12m)</td></tr>
+            <tr><td><strong>🟠 Perfil Bimodal</strong></td><td>En 3–12m: ≥<code>40 %</code> en <code>≥ 0.60</code> <strong>Y</strong> (≥<code>15 %</code> ó ≥<code>12 ha</code>) en <code>&lt; 0.50</code></td></tr>
             <tr><td><strong>🟡 Desarrollo Bajo</strong></td><td>En 6–8m tiene &lt;<code>50 %</code> en <code>≥ 0.70</code>, ó en 3–4m tiene &lt;<code>50 %</code> en <code>≥ 0.40</code></td></tr>
           </tbody>
         </table>
-        <p><strong>4. Conciliación exacta (<code>0.00 ha</code>) y transparencia:</strong> Todas las hectáreas de los 8 rangos se concilian en centésimos enteros (método del resto mayor) garantizando <code>0.00 ha</code> de deriva por tablón y global. El mapa base Esri es solo de referencia (otra fecha) y la edad de caña corresponde a un escenario operativo demostrativo.</p>
+        <p><strong>4. Aislamiento por Rango, Notas Científicas y Conciliación (<code>0.00 ha</code>):</strong> Hacer clic en cualquiera de las 8 barras aísla en RAM solo las sub-áreas píxel a píxel de ese rango (y puedes exportar las sub-zonas de cualquier tablón a GeoJSON para QGIS). <em>Nota técnica honesta:</em> para agua muy turbia/somera conviene complementar NDVI negativo con <strong>MNDWI</strong>, y para discriminar maleza temprana dentro de <code>0.20–0.45</code> se recomienda <strong>SAVI</strong> y bandas <strong>Red-Edge (NDRE/IRECI)</strong>. Todas las hectáreas concilian a <code>0.00 ha</code>.</p>
       `
       : `
         <p><strong>1. Beyond mean &amp; standard deviation:</strong> Knowing a block has high spread (<code>CV ≥ 20%</code>) is only step one. <strong>4Ruy GeoProfile</strong> decomposes all <strong>1,389 parcels (142,052.08 ha)</strong> into <strong>8 exact NDVI bins</strong> computed pixel-by-pixel from full-swath Sentinel-2 L2A (<code>S2C_17RNK_20260817_0_L2A</code>, <code>2026-08-17</code>, <code>0.48%</code> cloud, PB04 radiometry verified).</p>
@@ -891,16 +1058,19 @@
       state.showParcelLines = !state.showParcelLines; syncLayerButtons(); if (state.mapLoaded) mountParcelLayers();
     });
 
-    // Clickable 8-bin horizontal bars (Inverse Range Filter!)
+    // Clickable 8-bin horizontal bars (Instant Range-Isolation Overlay!)
     document.getElementById("globalBarsWrap").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-bin]");
       if (!btn) return;
-      const bk = btn.getAttribute("data-bin");
-      state.activeBin = state.activeBin === bk ? null : bk;
-      if (state.activeBin) { state.showParcelFill = true; syncLayerButtons(); }
-      computeFiltered();
+      toggleActiveBin(btn.getAttribute("data-bin"));
     });
-    document.getElementById("btnClearBin").addEventListener("click", () => { state.activeBin = null; computeFiltered(); });
+    document.getElementById("btnClearBin").addEventListener("click", () => {
+      state.activeBin = null;
+      state.showParcelFill = true;
+      syncLayerButtons();
+      computeFiltered();
+      renderInspector();
+    });
 
     // Filters (2-way synced Sidebar <-> Table)
     document.getElementById("filterDiag").addEventListener("change", (e) => { state.activeDiag = e.target.value; computeFiltered(); });
@@ -963,6 +1133,7 @@
     bindEvents();
     const res = await fetch(`data/lotes_geoprofile.geojson?v=${APP_BUILD}`, { cache: "no-store" });
     state.rawData = await res.json();
+    preloadNdviRasterPixels();
     const center = state.rawData.metadata?.center || [-80.68, 26.64];
     state.map = new maplibregl.Map({
       container: "map",

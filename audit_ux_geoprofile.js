@@ -97,6 +97,7 @@ function startServer() {
       tableHidden: document.getElementById("tableView").style.display === "none",
       hasInspDonut: !!document.querySelector("#inspDonut svg"),
       hasJumpBtn: !!document.getElementById("btnJumpToTable"),
+      hasSubzonesBtn: !!document.getElementById("btnExportSubzones"),
     }));
     await page.click("#btnJumpToTable");
     await new Promise((r) => setTimeout(r, 400));
@@ -104,7 +105,7 @@ function startServer() {
       tableVisible: document.getElementById("tableView").style.display !== "none",
       rowHighlighted: !!document.querySelector(`#dataTableBody tr[data-jump-lot="${lid}"].row-highlight`),
     }), firstLotId);
-    add("U4", 15, "Viaje bidireccional 2 vías (Tabla -> Polígono Mapa -> Registro Tabla resaltado)", onMap.tableHidden && onMap.hasInspDonut && onMap.hasJumpBtn && backInTable.tableVisible && backInTable.rowHighlighted, JSON.stringify({ firstLotId, onMap, backInTable }));
+    add("U4", 15, "Viaje bidireccional 2 vías + botón Sub-zonas GeoJSON en Inspector", onMap.tableHidden && onMap.hasInspDonut && onMap.hasJumpBtn && onMap.hasSubzonesBtn && backInTable.tableVisible && backInTable.rowHighlighted, JSON.stringify({ firstLotId, onMap, backInTable }));
 
     // U5: Table View 11 cols, 0 clipping + Inline Diagnosis & Age Filters synced 2-way
     const tblStats = await page.evaluate(() => {
@@ -147,7 +148,7 @@ function startServer() {
     await new Promise((r) => setTimeout(r, 200));
     const rep = await page.evaluate(() => ({ rows: document.querySelectorAll("#repTableBody tr").length, pill: document.getElementById("auditPill").textContent.trim() }));
     await page.click("#btnCloseReport");
-    add("U7", 10, "Metodología (<0 agua, 1–2m maleza) + Informe PDF + 0.00 ha", mTxt.includes("SCL = 6") && mTxt.includes("0.38") && mTxt.includes("Maleza") && rep.rows === 15 && rep.pill.includes("0.00 ha"), JSON.stringify(rep));
+    add("U7", 10, "Metodología (doble compuerta, MNDWI/SAVI, 1–2m) + Informe PDF + 0.00 ha", mTxt.includes("SCL = 6") && mTxt.includes("MNDWI") && mTxt.includes("SAVI") && mTxt.includes("0.38") && rep.rows === 15 && rep.pill.includes("0.00 ha"), JSON.stringify(rep));
 
     // U8: Bilingual ES -> EN parity
     await page.click("#btnLang");
